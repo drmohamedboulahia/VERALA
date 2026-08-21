@@ -1,0 +1,5 @@
+- [ ] Record the current version-control state and save a reversible pre-change checkpoint.
+- [ ] Locate and inspect the authoritative manuscript and implementation evidence.
+- [ ] Apply only the approved color-system, About VERALA, and settings terminology refinements.
+- [ ] Verify preserved workflows, tests, and build outputs without changing clinical logic.
+- [ ] Produce the single evidence-based manuscript-alignment audit report and record every file/dependency change.
