@@ -1,5 +1,10 @@
 # VERALA
 
+[![DOI](https://zenodo.org/badge/1341820579.svg)](https://doi.org/10.5281/zenodo.22046418)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+> **Archived Release:** `v0.1.0` | **Commit:** `8268b40a7036cdd5eb7f5797a633e62874d2c290` | **DOI:** [10.5281/zenodo.22046418](https://doi.org/10.5281/zenodo.22046418)
+
 > **VERALA v0.1.0 is a software prototype for clinical decision-support architecture. It is not a medical device, diagnostic system, prescribing system, or source of validated clinical guidance.**
 
 VERALA is an offline-first prototype for primary-care clinical decision support and future antimicrobial-use surveillance in low-resource settings. The application demonstrates a local workflow for recording **synthetic, non-identifying consultations**, evaluating versioned structured rules in the browser, showing red-flag signals, and retaining records on the device.
