@@ -2,6 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/1341820579.svg)](https://doi.org/10.5281/zenodo.22046418)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://verala-health.vercel.app)
 
 > **Archived Release:** `v0.1.0` | **Commit:** `8268b40a7036cdd5eb7f5797a633e62874d2c290` | **DOI:** [10.5281/zenodo.22046418](https://doi.org/10.5281/zenodo.22046418)
 
