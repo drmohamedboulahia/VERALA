@@ -253,6 +253,8 @@
       "groundingHint": "Valid excerpt IDs cited in the draft are highlighted automatically. Unrecognized bracketed IDs are ignored.",
       "citedTag": "Cited",
       "suppliedTag": "Supplied",
+      "originSynthetic": "Synthetic",
+      "originLocalImport": "Local Import",
       "noExcerpts": "No local reference excerpts matched this case.",
       "actionsLabel": "Drafting actions",
       "draftHandover": "Draft Handover Note",
@@ -367,6 +369,59 @@
         "indexError": "Could not index the local reference library ({{detail}})."
       }
     },
+    "libraryImporter": {
+      "eyebrow": "Local Reference Library (Bring Your Own Protocols)",
+      "title": "Import local guideline documents",
+      "body": "Parse and chunk Markdown (.md), plain text (.txt), or structured JSON (.json) protocols directly in your browser. Imported chunks work alongside bundled samples in Reference Search and Layer 2B grounded citations.",
+      "governanceNotice": "Files stay strictly in browser <db>IndexedDB</db>, are never uploaded to any server, and are tagged as unvalidated local imports — VERALA does not clinically validate imported content.",
+      "dropzoneTitle": "Drag and drop a protocol file here",
+      "dropzoneHint": "Accepts .md, .txt, or .json · Max {{maxKb}} KB per file · Up to {{maxChunks}} chunks",
+      "chooseFile": "Choose local file",
+      "titleLabel": "Document title / source (optional)",
+      "titlePlaceholder": "e.g., Facility ARI Pathway",
+      "versionLabel": "Version (optional)",
+      "versionPlaceholder": "e.g., 2026.1",
+      "syndromeLabel": "Syndrome tag",
+      "syndromeTags": {
+        "general": "General",
+        "ari": "ARI",
+        "diarrhea": "Acute Diarrheal Illness",
+        "urinary": "Urinary Symptoms",
+        "stewardship": "Stewardship / AWaRe"
+      },
+      "importButton": "Import & Index Locally",
+      "importing": "Importing & indexing…",
+      "progressLabel": "Embedding {{completed}}/{{total}} chunks (batch {{batch}}/{{batches}})",
+      "loadedHeading": "Loaded reference documents",
+      "docCount_one": "{{count}} document",
+      "docCount_other": "{{count}} documents",
+      "chunkCount_one": "{{count}} chunk",
+      "chunkCount_other": "{{count}} chunks",
+      "emptyList": "No reference documents loaded yet.",
+      "originBundled": "Synthetic Sample",
+      "originLocalImport": "Local Import",
+      "statusEmbedded": "Embedded",
+      "statusPartial": "Partial index",
+      "statusLexical": "Lexical-only",
+      "deleteButton": "Delete",
+      "deleteAria": "Delete imported document {{title}}",
+      "resetButton": "Reset to Bundled Samples",
+      "resetConfirmPrompt": "Remove all imported protocols and restore the 8 bundled synthetic excerpts?",
+      "cancelReset": "Cancel",
+      "confirmReset": "Confirm Reset",
+      "errors": {
+        "unsupportedFormat": "Unsupported file type. Choose a .md, .txt, or .json file.",
+        "fileTooLarge": "File exceeds the {{maxKb}} KB safety limit."
+      },
+      "toasts": {
+        "importedEmbedded": "Imported and embedded {{count}} chunks from \"{{title}}\".",
+        "importedLexical": "Saved {{count}} chunks from \"{{title}}\" for offline lexical search.",
+        "truncated": "Document capped at {{kept}} of {{total}} chunks (limit: {{cap}}).",
+        "importError": "Could not import the selected protocol file.",
+        "deleted": "Removed imported document \"{{title}}\".",
+        "resetDone": "Restored {{count}} bundled synthetic excerpts."
+      }
+    },
     "about": {
       "eyebrow": "About <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -420,7 +475,12 @@
       "ari": "ARI",
       "diarrhea": "Acute Diarrheal Illness",
       "urinary": "Urinary Symptoms",
-      "awareGovernance": "WHO AWaRe Governance"
+      "awareGovernance": "WHO AWaRe Governance",
+      "general": "General Protocol"
+    },
+    "origin": {
+      "synthetic": "Synthetic",
+      "localImport": "Local Import"
     },
     "meta": {
       "source": "Source",

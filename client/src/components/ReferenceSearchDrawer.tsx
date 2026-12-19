@@ -27,6 +27,7 @@ const DOMAIN_LABEL_KEYS: Record<GuidelineDomain, string> = {
   diarrhea: "ui:referenceSearch.domains.diarrhea",
   urinary: "ui:referenceSearch.domains.urinary",
   "aware-governance": "ui:referenceSearch.domains.awareGovernance",
+  general: "ui:referenceSearch.domains.general",
 };
 
 interface ReferenceSearchDrawerProps {
@@ -234,9 +235,22 @@ export function ReferenceSearchDrawer({
                     className="border border-[#D8D8D1] bg-white p-3.5 text-start"
                   >
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center border border-[#263A5B]/20 bg-[#F7F5EF] px-2 py-0.5 text-[11px] font-bold text-[#263A5B]">
-                        {t(DOMAIN_LABEL_KEYS[chunk.domain])}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center border border-[#263A5B]/20 bg-[#F7F5EF] px-2 py-0.5 text-[11px] font-bold text-[#263A5B]">
+                          {t(DOMAIN_LABEL_KEYS[chunk.domain] ?? DOMAIN_LABEL_KEYS.general)}
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold ${
+                            chunk.origin === "user-imported"
+                              ? "border border-[#287C78]/40 bg-[#287C78]/12 text-[#1F5E5B]"
+                              : "border border-[#D5A63A]/45 bg-[#FBF6E6] text-[#9B7218]"
+                          }`}
+                        >
+                          {chunk.origin === "user-imported"
+                            ? t("referenceSearch.origin.localImport")
+                            : t("referenceSearch.origin.synthetic")}
+                        </span>
+                      </div>
                       {score !== undefined && (
                         <span
                           dir="ltr"

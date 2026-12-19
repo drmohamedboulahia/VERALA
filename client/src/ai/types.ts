@@ -87,9 +87,15 @@ export interface ClinicalLlmProvider {
   chat(messages: LlmChatMessage[], options?: LlmGenerateOptions): Promise<LlmGenerateResult>;
 }
 
-export type GuidelineDomain = "ari" | "diarrhea" | "urinary" | "aware-governance";
+export type GuidelineDomain = "ari" | "diarrhea" | "urinary" | "aware-governance" | "general";
 
-export type GuidelineStatus = "synthetic-reference-pending-validation";
+export type GuidelineSyndromeTag = "ari" | "diarrhea" | "urinary" | "stewardship" | "general";
+
+export type GuidelineOrigin = "bundled-synthetic" | "user-imported";
+
+export type GuidelineStatus =
+  | "synthetic-reference-pending-validation"
+  | "user-imported-local-unvalidated";
 
 export interface GuidelineChunk {
   id: string;
@@ -101,6 +107,18 @@ export interface GuidelineChunk {
   status: GuidelineStatus;
   effectiveDate: string;
   tags: string[];
+  /** Backward-compatible origin metadata (defaults to "bundled-synthetic" when absent in legacy entries). */
+  origin?: GuidelineOrigin;
+  /** Explicit governance status matching `status`. */
+  governanceStatus?: GuidelineStatus;
+  /** Grouping key for multi-chunk documents ("bundled-synthetic" or "doc-<slug>"). */
+  documentId?: string;
+  /** Human-readable parent document title for imported protocols. */
+  documentTitle?: string;
+  /** Optional canonical syndrome classification tag. */
+  syndromeTag?: GuidelineSyndromeTag;
+  /** ISO timestamp when this chunk was imported locally. */
+  importedAt?: string;
 }
 
 export interface IndexedGuidelineChunk extends GuidelineChunk {
@@ -108,6 +126,32 @@ export interface IndexedGuidelineChunk extends GuidelineChunk {
   embeddingModel?: string;
   embeddingDimensions?: number;
   indexedAt?: string;
+}
+
+export type GuidelineDocumentEmbeddingStatus = "embedded" | "partial" | "lexical-only";
+
+export interface GuidelineDocumentSummary {
+  documentId: string;
+  title: string;
+  source: string;
+  version: string;
+  origin: GuidelineOrigin;
+  governanceStatus: GuidelineStatus;
+  syndromeTag?: GuidelineSyndromeTag;
+  chunkCount: number;
+  vectorizedCount: number;
+  embeddingStatus: GuidelineDocumentEmbeddingStatus;
+  importedAt?: string;
+  lastIndexedAt?: string;
+  /** Protected bundled synthetic samples cannot be partially deleted. */
+  isProtected: boolean;
+}
+
+export interface GuidelineIndexProgress {
+  completed: number;
+  total: number;
+  batchIndex: number;
+  totalBatches: number;
 }
 
 export type SearchMode = "semantic-embeddinggemma" | "lexical-fallback";
@@ -121,6 +165,9 @@ export interface GuidelineSearchResult {
 export interface GuidelineIndexMeta {
   totalChunks: number;
   vectorizedChunks: number;
+  bundledChunks?: number;
+  importedChunks?: number;
+  documentCount?: number;
   embeddingModel?: string;
   embeddingDimensions?: number;
   lastIndexedAt?: string;

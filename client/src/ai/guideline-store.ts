@@ -1,13 +1,19 @@
 /**
  * Dedicated IndexedDB guideline index (`guideline_index`) separate from consultation records,
- * with exact cosine similarity search and 100% offline lexical fallback.
+ * with exact cosine similarity search, batched local embedding, document management,
+ * and 100% offline lexical fallback.
  */
-import { SAMPLE_GUIDELINES } from "./sample-guidelines";
+import { BUNDLED_DOCUMENT_ID, BUNDLED_DOCUMENT_TITLE, SAMPLE_GUIDELINES } from "./sample-guidelines";
 import type {
   EmbeddingProvider,
   GuidelineChunk,
+  GuidelineDocumentEmbeddingStatus,
+  GuidelineDocumentSummary,
   GuidelineIndexMeta,
+  GuidelineIndexProgress,
+  GuidelineOrigin,
   GuidelineSearchResult,
+  GuidelineStatus,
   IndexedGuidelineChunk,
   SearchMode,
 } from "./types";
@@ -15,6 +21,7 @@ import type {
 const GUIDELINE_DB_NAME = "verala-guideline-index";
 const GUIDELINE_DB_VERSION = 1;
 const GUIDELINE_STORE = "guideline_index";
+export const DEFAULT_EMBED_BATCH_SIZE = 10;
 
 function requestToPromise<T>(request: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
@@ -50,9 +57,83 @@ function reviveEmbedding(raw: unknown): Float32Array | undefined {
   return undefined;
 }
 
-function toChunk(record: IndexedGuidelineChunk): GuidelineChunk {
-  const { id, domain, title, excerpt, source, version, status, effectiveDate, tags } = record;
-  return { id, domain, title, excerpt, source, version, status, effectiveDate, tags };
+function inferOrigin(record: Partial<GuidelineChunk>): GuidelineOrigin {
+  if (record.origin === "user-imported" || record.origin === "bundled-synthetic") {
+    return record.origin;
+  }
+  if (record.status === "user-imported-local-unvalidated") return "user-imported";
+  if (typeof record.id === "string" && record.id.startsWith("usr-")) return "user-imported";
+  return "bundled-synthetic";
+}
+
+function inferDocumentId(record: Partial<GuidelineChunk>, origin: GuidelineOrigin): string {
+  if (typeof record.documentId === "string" && record.documentId.trim().length > 0) {
+    return record.documentId.trim();
+  }
+  if (origin === "bundled-synthetic") return BUNDLED_DOCUMENT_ID;
+  if (typeof record.id === "string") {
+    const stripped = record.id.replace(/-\d{2,}$/, "");
+    return `doc-${stripped.replace(/^usr-/, "") || "imported"}`;
+  }
+  return "doc-imported";
+}
+
+function normalizeStoredChunk(record: IndexedGuidelineChunk): IndexedGuidelineChunk {
+  const origin = inferOrigin(record);
+  const governanceStatus: GuidelineStatus =
+    record.governanceStatus ??
+    (origin === "user-imported"
+      ? "user-imported-local-unvalidated"
+      : "synthetic-reference-pending-validation");
+  const documentId = inferDocumentId(record, origin);
+  const documentTitle =
+    record.documentTitle ??
+    (origin === "bundled-synthetic" ? BUNDLED_DOCUMENT_TITLE : record.source || record.title);
+
+  return {
+    ...record,
+    domain: record.domain ?? "general",
+    status: record.status ?? governanceStatus,
+    governanceStatus,
+    origin,
+    documentId,
+    documentTitle,
+    embedding: reviveEmbedding(record.embedding),
+  };
+}
+
+function toChunk(record: GuidelineChunk | IndexedGuidelineChunk): GuidelineChunk {
+  const origin = inferOrigin(record);
+  const governanceStatus: GuidelineStatus =
+    record.governanceStatus ??
+    (origin === "user-imported"
+      ? "user-imported-local-unvalidated"
+      : "synthetic-reference-pending-validation");
+  const documentId = inferDocumentId(record, origin);
+
+  const out: GuidelineChunk = {
+    id: record.id,
+    domain: record.domain ?? "general",
+    title: record.title,
+    excerpt: record.excerpt,
+    source: record.source,
+    version: record.version,
+    status: record.status ?? governanceStatus,
+    effectiveDate: record.effectiveDate,
+    tags: record.tags,
+    origin,
+    governanceStatus,
+    documentId,
+  };
+  if (record.documentTitle !== undefined) out.documentTitle = record.documentTitle;
+  if (record.syndromeTag !== undefined) out.syndromeTag = record.syndromeTag;
+  if (record.importedAt !== undefined) out.importedAt = record.importedAt;
+  return out;
+}
+
+function formatEmbeddingInput(chunk: GuidelineChunk): string {
+  const tagLine = chunk.tags.length > 0 ? chunk.tags.join(", ") : chunk.domain;
+  return `${chunk.title}\nDomain: ${chunk.domain}\nTags: ${tagLine}\n${chunk.excerpt}`;
 }
 
 export async function openGuidelineDatabase(): Promise<IDBDatabase> {
@@ -76,7 +157,7 @@ export async function openGuidelineDatabase(): Promise<IDBDatabase> {
 
 export async function listIndexedGuidelines(): Promise<IndexedGuidelineChunk[]> {
   if (!indexedDbFactory()) {
-    return SAMPLE_GUIDELINES.map((chunk) => ({ ...chunk }));
+    return SAMPLE_GUIDELINES.map((chunk) => normalizeStoredChunk({ ...chunk }));
   }
   let database: IDBDatabase | undefined;
   try {
@@ -85,19 +166,20 @@ export async function listIndexedGuidelines(): Promise<IndexedGuidelineChunk[]> 
       database.transaction(GUIDELINE_STORE, "readonly").objectStore(GUIDELINE_STORE).getAll()
     )) as IndexedGuidelineChunk[];
     if (!raw.length) {
-      return SAMPLE_GUIDELINES.map((chunk) => ({ ...chunk }));
+      return SAMPLE_GUIDELINES.map((chunk) => normalizeStoredChunk({ ...chunk }));
     }
-    return raw.map((item) => ({
-      ...item,
-      embedding: reviveEmbedding(item.embedding),
-    }));
+    return raw.map((item) => normalizeStoredChunk(item));
   } catch {
-    return SAMPLE_GUIDELINES.map((chunk) => ({ ...chunk }));
+    return SAMPLE_GUIDELINES.map((chunk) => normalizeStoredChunk({ ...chunk }));
   } finally {
     database?.close();
   }
 }
 
+/**
+ * Ensures bundled synthetic excerpts exist in IndexedDB without deleting or overwriting
+ * any user-imported guideline chunks.
+ */
 export async function seedSampleGuidelines(
   chunks: readonly GuidelineChunk[] = SAMPLE_GUIDELINES
 ): Promise<GuidelineIndexMeta> {
@@ -112,17 +194,18 @@ export async function seedSampleGuidelines(
     const writeTx = database.transaction(GUIDELINE_STORE, "readwrite");
     const store = writeTx.objectStore(GUIDELINE_STORE);
     for (const chunk of chunks) {
-      const existing = existingById.get(chunk.id);
-      if (existing && existing.version === chunk.version) {
+      const normalized = normalizeStoredChunk({ ...chunk });
+      const existing = existingById.get(normalized.id);
+      if (existing && existing.version === normalized.version) {
         store.put({
-          ...chunk,
+          ...normalized,
           embedding: reviveEmbedding(existing.embedding),
           embeddingModel: existing.embeddingModel,
           embeddingDimensions: existing.embeddingDimensions,
           indexedAt: existing.indexedAt,
         });
       } else {
-        store.put({ ...chunk });
+        store.put(normalized);
       }
     }
     await transactionDone(writeTx);
@@ -132,39 +215,367 @@ export async function seedSampleGuidelines(
   return getGuidelineIndexMeta();
 }
 
-export async function indexGuidelinesWithProvider(
-  provider: EmbeddingProvider,
-  chunks: readonly GuidelineChunk[] = SAMPLE_GUIDELINES
-): Promise<GuidelineIndexMeta> {
-  const inputs = chunks.map(
-    (chunk) => `${chunk.title}\nDomain: ${chunk.domain}\nTags: ${chunk.tags.join(", ")}\n${chunk.excerpt}`
-  );
-  const vectors = await provider.embedBatch(inputs);
-  const indexedAt = new Date().toISOString();
+export interface IndexGuidelinesOptions {
+  batchSize?: number;
+  onProgress?: (progress: GuidelineIndexProgress) => void;
+}
 
+async function embedChunksInBatches(
+  provider: EmbeddingProvider,
+  chunks: readonly GuidelineChunk[],
+  options: IndexGuidelinesOptions = {}
+): Promise<Float32Array[]> {
+  if (chunks.length === 0) return [];
+  const batchSize = Math.max(1, Math.min(24, options.batchSize ?? DEFAULT_EMBED_BATCH_SIZE));
+  const totalBatches = Math.ceil(chunks.length / batchSize);
+  const allVectors: Float32Array[] = [];
+
+  for (let batchIndex = 0; batchIndex < totalBatches; batchIndex += 1) {
+    const start = batchIndex * batchSize;
+    const slice = chunks.slice(start, start + batchSize);
+    const inputs = slice.map(formatEmbeddingInput);
+    const vectors = await provider.embedBatch(inputs);
+    if (vectors.length !== slice.length) {
+      throw new Error(
+        `Embedding batch ${batchIndex + 1}/${totalBatches} returned ${vectors.length} vectors for ${slice.length} chunks.`
+      );
+    }
+    for (const vector of vectors) {
+      const cleanVector = new Float32Array(vector.length);
+      cleanVector.set(vector);
+      allVectors.push(cleanVector);
+    }
+    options.onProgress?.({
+      completed: allVectors.length,
+      total: chunks.length,
+      batchIndex: batchIndex + 1,
+      totalBatches,
+    });
+  }
+
+  return allVectors;
+}
+
+async function putIndexedChunks(records: readonly IndexedGuidelineChunk[]): Promise<void> {
+  if (records.length === 0) return;
   const database = await openGuidelineDatabase();
   try {
     const transaction = database.transaction(GUIDELINE_STORE, "readwrite");
     const store = transaction.objectStore(GUIDELINE_STORE);
-    for (let i = 0; i < chunks.length; i += 1) {
-      const chunk = chunks[i];
-      const vector = vectors[i];
-      // Copy into a standalone ArrayBuffer-backed Float32Array to avoid view/cloning quirks in IndexedDB.
-      const cleanVector = new Float32Array(vector.length);
-      cleanVector.set(vector);
-      const record: IndexedGuidelineChunk = {
-        ...chunk,
-        embedding: cleanVector,
-        embeddingModel: provider.model,
-        embeddingDimensions: cleanVector.length,
-        indexedAt,
-      };
-      store.put(record);
+    for (const record of records) {
+      const clean: IndexedGuidelineChunk = normalizeStoredChunk({ ...record });
+      if (clean.embedding instanceof Float32Array) {
+        const standalone = new Float32Array(clean.embedding.length);
+        standalone.set(clean.embedding);
+        clean.embedding = standalone;
+      }
+      store.put(clean);
     }
     await transactionDone(transaction);
   } finally {
     database.close();
   }
+}
+
+/**
+ * Computes and stores 256d MRL `Float32Array` embeddings in batches.
+ * When `chunks` is omitted, indexes BOTH bundled synthetic excerpts and all user-imported chunks.
+ */
+export async function indexGuidelinesWithProvider(
+  provider: EmbeddingProvider,
+  chunks?: readonly GuidelineChunk[],
+  options: IndexGuidelinesOptions = {}
+): Promise<GuidelineIndexMeta> {
+  let targetChunks: GuidelineChunk[];
+  if (chunks) {
+    targetChunks = chunks.map((chunk) => normalizeStoredChunk({ ...chunk }));
+  } else {
+    // Ensure bundled samples are persisted alongside any existing imported chunks.
+    await seedSampleGuidelines();
+    targetChunks = await listIndexedGuidelines();
+  }
+
+  const vectors = await embedChunksInBatches(provider, targetChunks, options);
+  const indexedAt = new Date().toISOString();
+
+  const records: IndexedGuidelineChunk[] = targetChunks.map((chunk, i) => {
+    const cleanVector = vectors[i];
+    return {
+      ...toChunk(chunk),
+      embedding: cleanVector,
+      embeddingModel: provider.model,
+      embeddingDimensions: cleanVector.length,
+      indexedAt,
+    };
+  });
+
+  await putIndexedChunks(records);
+  return getGuidelineIndexMeta();
+}
+
+export interface UpsertImportedGuidelinesResult {
+  meta: GuidelineIndexMeta;
+  savedCount: number;
+  embeddedCount: number;
+  mode: "embedded" | "lexical-only";
+  fallbackReason?: string;
+}
+
+/**
+ * Persists user-imported guideline chunks into `guideline_index`, ensuring bundled synthetic
+ * excerpts remain intact. Computes 256d MRL embeddings via `provider` when reachable, or
+ * stores chunks immediately for offline lexical fallback when Ollama is offline.
+ */
+export async function upsertImportedGuidelines(
+  chunks: readonly GuidelineChunk[],
+  provider?: EmbeddingProvider,
+  options: IndexGuidelinesOptions = {}
+): Promise<UpsertImportedGuidelinesResult> {
+  if (chunks.length === 0) {
+    const meta = await getGuidelineIndexMeta();
+    return { meta, savedCount: 0, embeddedCount: 0, mode: "lexical-only" };
+  }
+
+  // Keep bundled synthetic excerpts persisted so importing never hides default samples.
+  await seedSampleGuidelines();
+
+  const now = new Date().toISOString();
+  const normalizedChunks: IndexedGuidelineChunk[] = chunks.map((chunk) =>
+    normalizeStoredChunk({
+      ...chunk,
+      origin: "user-imported",
+      governanceStatus: "user-imported-local-unvalidated",
+      status: "user-imported-local-unvalidated",
+      importedAt: chunk.importedAt ?? now,
+    })
+  );
+
+  // If replacing an existing document with the same documentId, remove stale extra chunks first.
+  const incomingDocIds = new Set(
+    normalizedChunks
+      .map((chunk) => chunk.documentId)
+      .filter((id): id is string => Boolean(id) && id !== BUNDLED_DOCUMENT_ID)
+  );
+  if (incomingDocIds.size > 0) {
+    const database = await openGuidelineDatabase();
+    try {
+      const readTx = database.transaction(GUIDELINE_STORE, "readonly");
+      const existing = (await requestToPromise(
+        readTx.objectStore(GUIDELINE_STORE).getAll()
+      )) as IndexedGuidelineChunk[];
+      const incomingIds = new Set(normalizedChunks.map((c) => c.id));
+      const staleIds = existing
+        .map((row) => normalizeStoredChunk(row))
+        .filter(
+          (row) =>
+            row.origin === "user-imported" &&
+            row.documentId &&
+            incomingDocIds.has(row.documentId) &&
+            !incomingIds.has(row.id)
+        )
+        .map((row) => row.id);
+
+      if (staleIds.length > 0) {
+        const writeTx = database.transaction(GUIDELINE_STORE, "readwrite");
+        const store = writeTx.objectStore(GUIDELINE_STORE);
+        for (const id of staleIds) {
+          store.delete(id);
+        }
+        await transactionDone(writeTx);
+      }
+    } finally {
+      database.close();
+    }
+  }
+
+  // Always save chunks immediately so local lexical search works even if embedding fails or is offline.
+  await putIndexedChunks(normalizedChunks);
+
+  if (!provider) {
+    const meta = await getGuidelineIndexMeta();
+    return {
+      meta,
+      savedCount: normalizedChunks.length,
+      embeddedCount: 0,
+      mode: "lexical-only",
+    };
+  }
+
+  try {
+    const health = await provider.healthCheck();
+    if (!health.available) {
+      const meta = await getGuidelineIndexMeta();
+      return {
+        meta,
+        savedCount: normalizedChunks.length,
+        embeddedCount: 0,
+        mode: "lexical-only",
+        fallbackReason: health.reason ?? "provider-unavailable",
+      };
+    }
+
+    const vectors = await embedChunksInBatches(provider, normalizedChunks, options);
+    const indexedAt = new Date().toISOString();
+    const embeddedRecords: IndexedGuidelineChunk[] = normalizedChunks.map((chunk, i) => ({
+      ...chunk,
+      embedding: vectors[i],
+      embeddingModel: provider.model,
+      embeddingDimensions: vectors[i].length,
+      indexedAt,
+    }));
+
+    await putIndexedChunks(embeddedRecords);
+    const meta = await getGuidelineIndexMeta();
+    return {
+      meta,
+      savedCount: normalizedChunks.length,
+      embeddedCount: embeddedRecords.length,
+      mode: "embedded",
+    };
+  } catch (error) {
+    const meta = await getGuidelineIndexMeta();
+    return {
+      meta,
+      savedCount: normalizedChunks.length,
+      embeddedCount: 0,
+      mode: "lexical-only",
+      fallbackReason: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+/**
+ * Groups stored guideline chunks by parent document (`documentId`) with chunk counts,
+ * embedding status (`embedded` / `partial` / `lexical-only`), and origin metadata.
+ */
+export async function listGuidelineDocuments(): Promise<GuidelineDocumentSummary[]> {
+  const records = await listIndexedGuidelines();
+  const grouped = new Map<string, IndexedGuidelineChunk[]>();
+
+  for (const record of records) {
+    const normalized = normalizeStoredChunk(record);
+    const key = normalized.documentId ?? BUNDLED_DOCUMENT_ID;
+    const list = grouped.get(key);
+    if (list) {
+      list.push(normalized);
+    } else {
+      grouped.set(key, [normalized]);
+    }
+  }
+
+  const summaries: GuidelineDocumentSummary[] = [];
+  for (const [documentId, rows] of Array.from(grouped.entries())) {
+    const first = rows[0];
+    const origin = first.origin ?? "bundled-synthetic";
+    const isProtected = origin === "bundled-synthetic" || documentId === BUNDLED_DOCUMENT_ID;
+    const vectorizedCount = rows.filter(
+      (item) => item.embedding instanceof Float32Array && item.embedding.length > 0
+    ).length;
+
+    let embeddingStatus: GuidelineDocumentEmbeddingStatus = "lexical-only";
+    if (vectorizedCount === rows.length && rows.length > 0) {
+      embeddingStatus = "embedded";
+    } else if (vectorizedCount > 0) {
+      embeddingStatus = "partial";
+    }
+
+    const lastIndexedAt = rows.reduce<string | undefined>((acc, item) => {
+      if (!item.indexedAt) return acc;
+      if (!acc || item.indexedAt > acc) return item.indexedAt;
+      return acc;
+    }, undefined);
+
+    const importedAt = rows.reduce<string | undefined>((acc, item) => {
+      if (!item.importedAt) return acc;
+      if (!acc || item.importedAt > acc) return item.importedAt;
+      return acc;
+    }, undefined);
+
+    summaries.push({
+      documentId,
+      title: isProtected
+        ? BUNDLED_DOCUMENT_TITLE
+        : first.documentTitle || first.source || first.title,
+      source: first.source,
+      version: first.version,
+      origin,
+      governanceStatus:
+        first.governanceStatus ??
+        (isProtected
+          ? "synthetic-reference-pending-validation"
+          : "user-imported-local-unvalidated"),
+      syndromeTag: first.syndromeTag,
+      chunkCount: rows.length,
+      vectorizedCount,
+      embeddingStatus,
+      importedAt,
+      lastIndexedAt,
+      isProtected,
+    });
+  }
+
+  return summaries.sort((a, b) => {
+    if (a.isProtected !== b.isProtected) return a.isProtected ? -1 : 1;
+    if (a.importedAt && b.importedAt && a.importedAt !== b.importedAt) {
+      return b.importedAt.localeCompare(a.importedAt);
+    }
+    return a.title.localeCompare(b.title);
+  });
+}
+
+/**
+ * Deletes a user-imported guideline document by `documentId`.
+ * Bundled synthetic excerpts are strictly protected and cannot be deleted.
+ */
+export async function deleteImportedDocument(documentId: string): Promise<GuidelineIndexMeta> {
+  if (!documentId || documentId === BUNDLED_DOCUMENT_ID) {
+    throw new Error("Bundled synthetic reference samples are protected and cannot be deleted.");
+  }
+
+  const database = await openGuidelineDatabase();
+  try {
+    const readTx = database.transaction(GUIDELINE_STORE, "readonly");
+    const rows = (await requestToPromise(
+      readTx.objectStore(GUIDELINE_STORE).getAll()
+    )) as IndexedGuidelineChunk[];
+
+    const toDelete = rows
+      .map((row) => normalizeStoredChunk(row))
+      .filter((row) => row.origin === "user-imported" && row.documentId === documentId)
+      .map((row) => row.id);
+
+    if (toDelete.length > 0) {
+      const writeTx = database.transaction(GUIDELINE_STORE, "readwrite");
+      const store = writeTx.objectStore(GUIDELINE_STORE);
+      for (const id of toDelete) {
+        store.delete(id);
+      }
+      await transactionDone(writeTx);
+    }
+  } finally {
+    database.close();
+  }
+
+  return getGuidelineIndexMeta();
+}
+
+/**
+ * Restores `guideline_index` cleanly to the default 8 bundled synthetic excerpts.
+ */
+export async function resetToBundledGuidelines(): Promise<GuidelineIndexMeta> {
+  const database = await openGuidelineDatabase();
+  try {
+    const writeTx = database.transaction(GUIDELINE_STORE, "readwrite");
+    const store = writeTx.objectStore(GUIDELINE_STORE);
+    store.clear();
+    for (const chunk of SAMPLE_GUIDELINES) {
+      store.put(normalizeStoredChunk({ ...chunk }));
+    }
+    await transactionDone(writeTx);
+  } finally {
+    database.close();
+  }
+
   return getGuidelineIndexMeta();
 }
 
@@ -173,14 +584,22 @@ export async function getGuidelineIndexMeta(): Promise<GuidelineIndexMeta> {
   const vectorized = records.filter(
     (item) => item.embedding instanceof Float32Array && item.embedding.length > 0
   );
+  const bundledChunks = records.filter((item) => item.origin !== "user-imported").length;
+  const importedChunks = records.filter((item) => item.origin === "user-imported").length;
+  const docIds = new Set(records.map((item) => item.documentId ?? BUNDLED_DOCUMENT_ID));
+
   const latest = vectorized.reduce<string | undefined>((acc, item) => {
     if (!item.indexedAt) return acc;
     if (!acc || item.indexedAt > acc) return item.indexedAt;
     return acc;
   }, undefined);
+
   return {
     totalChunks: records.length,
     vectorizedChunks: vectorized.length,
+    bundledChunks,
+    importedChunks,
+    documentCount: docIds.size,
     embeddingModel: vectorized[0]?.embeddingModel,
     embeddingDimensions: vectorized[0]?.embeddingDimensions,
     lastIndexedAt: latest,
@@ -295,17 +714,7 @@ export function lexicalSearch(
 
     const score = Math.min(1, matchedWeight / (queryTokens.length * maxWeightPerToken) + phraseBoost);
     scored.push({
-      chunk: {
-        id: chunk.id,
-        domain: chunk.domain,
-        title: chunk.title,
-        excerpt: chunk.excerpt,
-        source: chunk.source,
-        version: chunk.version,
-        status: chunk.status,
-        effectiveDate: chunk.effectiveDate,
-        tags: chunk.tags,
-      },
+      chunk: toChunk(chunk),
       score,
       mode: "lexical-fallback",
     });

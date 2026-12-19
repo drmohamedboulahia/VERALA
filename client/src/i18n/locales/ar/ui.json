@@ -257,6 +257,8 @@
       "groundingHint": "تُميَّز معرّفات المقتطفات الصحيحة المذكورة في المسودة تلقائيًا، وتُتجاهل أي معرّفات غير معروفة.",
       "citedTag": "مُستشهد به",
       "suppliedTag": "مُزوَّد",
+      "originSynthetic": "اصطناعي",
+      "originLocalImport": "استيراد محلي",
       "noExcerpts": "لم تطابق هذه الحالة أي مقتطفات مرجعية محلية.",
       "actionsLabel": "إجراءات الصياغة",
       "draftHandover": "صياغة ملاحظة تسليم",
@@ -375,6 +377,67 @@
         "indexError": "تعذرت فهرسة مكتبة المراجع المحلية ({{detail}})."
       }
     },
+    "libraryImporter": {
+      "eyebrow": "مكتبة المراجع المحلية (استيراد بروتوكولاتك)",
+      "title": "استيراد وثائق الأدلة والبروتوكولات المحلية",
+      "body": "حلّل وقسّم بروتوكولات Markdown (.md) أو النص العادي (.txt) أو JSON المنظّم (.json) محليًا داخل متصفحك. تعمل المقاطع المستوردة جنبًا إلى جنب مع العينات المضمنة في البحث المرجعي واستشهادات الطبقة 2B.",
+      "governanceNotice": "تبقى الملفات حصريًا داخل <db>IndexedDB</db> في المتصفح، ولا تُرفع أبدًا إلى أي خادم، وتُوسَم كاستيرادات محلية غير معتمدة — لا تقوم VERALA بالتحقق السريري من المحتوى المستورد.",
+      "dropzoneTitle": "اسحب ملف البروتوكول وأفلته هنا",
+      "dropzoneHint": "يدعم .md أو .txt أو .json · الحد الأقصى {{maxKb}} كيلوبايت للملف · حتى {{maxChunks}} مقطعًا",
+      "chooseFile": "اختيار ملف محلي",
+      "titleLabel": "عنوان الوثيقة / المصدر (اختياري)",
+      "titlePlaceholder": "مثال: بروتوكول العدوى التنفسية الحادة بالمنشأة",
+      "versionLabel": "الإصدار (اختياري)",
+      "versionPlaceholder": "مثال: 2026.1",
+      "syndromeLabel": "وسم المتلازمة",
+      "syndromeTags": {
+        "general": "عام",
+        "ari": "العدوى التنفسية الحادة",
+        "diarrhea": "الإسهال الحاد",
+        "urinary": "الأعراض البولية",
+        "stewardship": "الاستخدام الرشيد / AWaRe"
+      },
+      "importButton": "استيراد وفهرسة محليًا",
+      "importing": "جارٍ الاستيراد والفهرسة…",
+      "progressLabel": "جارٍ تضمين {{completed}}/{{total}} مقطعًا (الدفعة {{batch}}/{{batches}})",
+      "loadedHeading": "الوثائق المرجعية المحمّلة",
+      "docCount_zero": "لا توجد وثائق ({{count}})",
+      "docCount_one": "وثيقة واحدة ({{count}})",
+      "docCount_two": "وثيقتان ({{count}})",
+      "docCount_few": "{{count}} وثائق",
+      "docCount_many": "{{count}} وثيقة",
+      "docCount_other": "{{count}} وثيقة",
+      "chunkCount_zero": "لا توجد مقاطع ({{count}})",
+      "chunkCount_one": "مقطع واحد ({{count}})",
+      "chunkCount_two": "مقطعان ({{count}})",
+      "chunkCount_few": "{{count}} مقاطع",
+      "chunkCount_many": "{{count}} مقطعًا",
+      "chunkCount_other": "{{count}} مقطع",
+      "emptyList": "لا توجد وثائق مرجعية محمّلة بعد.",
+      "originBundled": "عينة اصطناعية",
+      "originLocalImport": "استيراد محلي",
+      "statusEmbedded": "مفهرَس دلاليًا",
+      "statusPartial": "فهرسة جزئية",
+      "statusLexical": "نصي فقط",
+      "deleteButton": "حذف",
+      "deleteAria": "حذف الوثيقة المستوردة {{title}}",
+      "resetButton": "إعادة الضبط إلى العينات المضمنة",
+      "resetConfirmPrompt": "هل تريد إزالة جميع البروتوكولات المستوردة واستعادة المقتطفات الاصطناعية الـ 8 المضمنة؟",
+      "cancelReset": "إلغاء",
+      "confirmReset": "تأكيد إعادة الضبط",
+      "errors": {
+        "unsupportedFormat": "نوع ملف غير مدعوم. اختر ملف .md أو .txt أو .json.",
+        "fileTooLarge": "يتجاوز الملف حد الأمان البالغ {{maxKb}} كيلوبايت."
+      },
+      "toasts": {
+        "importedEmbedded": "تم استيراد وفهرسة {{count}} مقطعًا من «{{title}}».",
+        "importedLexical": "تم حفظ {{count}} مقطعًا من «{{title}}» للبحث النصي دون اتصال.",
+        "truncated": "تم تحديد الوثيقة عند {{kept}} من أصل {{total}} مقطعًا (الحد الأقصى: {{cap}}).",
+        "importError": "تعذّر استيراد ملف البروتوكول المحدد.",
+        "deleted": "تم حذف الوثيقة المستوردة «{{title}}».",
+        "resetDone": "تمت استعادة {{count}} مقتطفات اصطناعية مضمنة."
+      }
+    },
     "about": {
       "eyebrow": "حول <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -432,7 +495,12 @@
       "ari": "العدوى التنفسية الحادة",
       "diarrhea": "الإسهال الحاد",
       "urinary": "الأعراض البولية",
-      "awareGovernance": "حوكمة WHO AWaRe"
+      "awareGovernance": "حوكمة WHO AWaRe",
+      "general": "بروتوكول عام"
+    },
+    "origin": {
+      "synthetic": "اصطناعي",
+      "localImport": "استيراد محلي"
     },
     "meta": {
       "source": "المصدر",

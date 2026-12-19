@@ -611,6 +611,19 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
                             : t("recommendation.localAssistant.suppliedTag")}
                         </span>
                       </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold ${
+                            chunk.origin === "user-imported"
+                              ? "border border-[#287C78]/40 bg-[#287C78]/12 text-[#1F5E5B]"
+                              : "border border-[#D5A63A]/45 bg-[#FBF6E6] text-[#9B7218]"
+                          }`}
+                        >
+                          {chunk.origin === "user-imported"
+                            ? t("recommendation.localAssistant.originLocalImport")
+                            : t("recommendation.localAssistant.originSynthetic")}
+                        </span>
+                      </div>
                       <span className="text-[11px] leading-snug text-[#20252B]/80">
                         {chunk.title}
                       </span>
@@ -808,17 +821,37 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
 
               <footer className="border-t border-[#E2E0D7] pt-2.5 text-[11px]">
                 {draft.citedIds.length > 0 ? (
-                  <p className="m-0 flex flex-wrap items-center gap-1.5 text-[#287C78]">
+                  <div className="m-0 flex flex-wrap items-center gap-1.5 text-[#287C78]">
                     <CheckCircle2 size={14} aria-hidden="true" />
                     <span className="font-semibold">
                       {t("recommendation.localAssistant.citedSummary", {
                         count: draft.citedIds.length,
                       })}
                     </span>
-                    <span dir="ltr" className="inline-block font-mono text-[#263A5B]">
-                      {draft.citedIds.map((id) => `[${id}]`).join(" ")}
-                    </span>
-                  </p>
+                    {draft.citedIds.map((id) => {
+                      const matched = groundingExcerpts.find((c) => c.id === id);
+                      const isImported = matched?.origin === "user-imported";
+                      return (
+                        <span
+                          key={id}
+                          className="inline-flex flex-wrap items-center gap-1 border border-[#D8D8D1] bg-[#F7F5EF] px-1.5 py-0.5"
+                        >
+                          <span dir="ltr" className="inline-block font-mono text-[#263A5B]">
+                            [{id}]
+                          </span>
+                          <span
+                            className={`text-[9px] font-bold ${
+                              isImported ? "text-[#1F5E5B]" : "text-[#9B7218]"
+                            }`}
+                          >
+                            {isImported
+                              ? t("recommendation.localAssistant.originLocalImport")
+                              : t("recommendation.localAssistant.originSynthetic")}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
                 ) : (
                   <p className="m-0 text-[#9B7218]">
                     {t("recommendation.localAssistant.noCitationsWarning")}

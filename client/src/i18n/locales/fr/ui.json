@@ -253,6 +253,8 @@
       "groundingHint": "Les identifiants valides cités dans le brouillon sont mis en évidence automatiquement. Les identifiants non reconnus sont ignorés.",
       "citedTag": "Cité",
       "suppliedTag": "Fourni",
+      "originSynthetic": "Synthétique",
+      "originLocalImport": "Import local",
       "noExcerpts": "Aucun extrait de référence local ne correspond à ce cas.",
       "actionsLabel": "Actions de rédaction",
       "draftHandover": "Rédiger note de relève",
@@ -367,6 +369,59 @@
         "indexError": "Impossible d'indexer la bibliothèque de référence locale ({{detail}})."
       }
     },
+    "libraryImporter": {
+      "eyebrow": "Bibliothèque de référence locale (Vos protocoles)",
+      "title": "Importer des protocoles locaux",
+      "body": "Analysez et découpez des protocoles Markdown (.md), texte brut (.txt) ou JSON structuré (.json) directement dans votre navigateur. Les extraits importés fonctionnent avec les exemples intégrés dans la recherche documentaire et les citations de la couche 2B.",
+      "governanceNotice": "Les fichiers restent strictement dans <db>IndexedDB</db>, ne sont jamais envoyés vers un serveur et sont marqués comme imports locaux non validés — VERALA ne valide pas cliniquement le contenu importé.",
+      "dropzoneTitle": "Glissez-déposez un fichier de protocole ici",
+      "dropzoneHint": "Accepte .md, .txt ou .json · Max {{maxKb}} Ko par fichier · Jusqu'à {{maxChunks}} segments",
+      "chooseFile": "Choisir un fichier local",
+      "titleLabel": "Titre du document / source (optionnel)",
+      "titlePlaceholder": "ex. Protocole IRA de l'établissement",
+      "versionLabel": "Version (optionnel)",
+      "versionPlaceholder": "ex. 2026.1",
+      "syndromeLabel": "Étiquette de syndrome",
+      "syndromeTags": {
+        "general": "Général",
+        "ari": "IRA",
+        "diarrhea": "Diarrhée aiguë",
+        "urinary": "Symptômes urinaires",
+        "stewardship": "Bon usage / AWaRe"
+      },
+      "importButton": "Importer et indexer localement",
+      "importing": "Importation et indexation…",
+      "progressLabel": "Vectorisation de {{completed}}/{{total}} segments (lot {{batch}}/{{batches}})",
+      "loadedHeading": "Documents de référence chargés",
+      "docCount_one": "{{count}} document",
+      "docCount_other": "{{count}} documents",
+      "chunkCount_one": "{{count}} segment",
+      "chunkCount_other": "{{count}} segments",
+      "emptyList": "Aucun document de référence chargé pour le moment.",
+      "originBundled": "Exemple synthétique",
+      "originLocalImport": "Import local",
+      "statusEmbedded": "Indexé",
+      "statusPartial": "Index partiel",
+      "statusLexical": "Lexical uniquement",
+      "deleteButton": "Supprimer",
+      "deleteAria": "Supprimer le document importé {{title}}",
+      "resetButton": "Réinitialiser aux exemples intégrés",
+      "resetConfirmPrompt": "Supprimer tous les protocoles importés et restaurer les 8 extraits synthétiques intégrés ?",
+      "cancelReset": "Annuler",
+      "confirmReset": "Confirmer la réinitialisation",
+      "errors": {
+        "unsupportedFormat": "Format de fichier non pris en charge. Choisissez un fichier .md, .txt ou .json.",
+        "fileTooLarge": "Le fichier dépasse la limite de sécurité de {{maxKb}} Ko."
+      },
+      "toasts": {
+        "importedEmbedded": "{{count}} segments importés et indexés depuis « {{title}} ».",
+        "importedLexical": "{{count}} segments enregistrés depuis « {{title}} » pour la recherche lexicale hors ligne.",
+        "truncated": "Document limité à {{kept}} segments sur {{total}} (limite : {{cap}}).",
+        "importError": "Impossible d'importer le fichier de protocole sélectionné.",
+        "deleted": "Document importé « {{title}} » supprimé.",
+        "resetDone": "{{count}} extraits synthétiques intégrés restaurés."
+      }
+    },
     "about": {
       "eyebrow": "À propos de <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -420,7 +475,12 @@
       "ari": "IRA",
       "diarrhea": "Diarrhée aiguë",
       "urinary": "Symptômes urinaires",
-      "awareGovernance": "Gouvernance WHO AWaRe"
+      "awareGovernance": "Gouvernance WHO AWaRe",
+      "general": "Protocole général"
+    },
+    "origin": {
+      "synthetic": "Synthétique",
+      "localImport": "Import local"
     },
     "meta": {
       "source": "Source",
