@@ -1,0 +1,315 @@
+{
+  "languageSwitcher": {
+    "label": "Langue",
+    "ariaLabel": "Sélectionner la langue de l'interface",
+    "options": {
+      "en": "EN",
+      "fr": "FR",
+      "es": "ES",
+      "ar": "العربية"
+    },
+    "names": {
+      "en": "English",
+      "fr": "Français",
+      "es": "Español",
+      "ar": "العربية"
+    }
+  },
+  "common": {
+    "brand": "VERALA",
+    "brandTagline": "Aide clinique, résiliente en local",
+    "brandHomeAria": "Accueil VERALA",
+    "prototypeBadge": "Prototype <version>{{version}}</version>",
+    "rulesetBadge": "Jeu de règles <version>{{version}}</version>",
+    "localLedgerTag": "REGISTRE LOCAL",
+    "back": "Retour",
+    "continue": "Continuer",
+    "openCaseAria": "Ouvrir {{caseCode}}"
+  },
+  "nav": {
+    "ariaLabel": "Espace de travail clinique",
+    "dashboard": "Tableau de bord",
+    "consultation": "Nouvelle consultation",
+    "history": "Historique des consultations",
+    "offline": "État hors ligne",
+    "settings": "Paramètres",
+    "short": {
+      "dashboard": "Accueil",
+      "consultation": "Nouveau",
+      "history": "Historique",
+      "offline": "Hors ligne",
+      "settings": "Réglages"
+    }
+  },
+  "appShell": {
+    "defaultClinicianName": "Clinicien prototype",
+    "defaultClinicianFacility": "Espace de travail local uniquement",
+    "workingLocally": "Fonctionnement local",
+    "networkAvailable": "Réseau disponible",
+    "coreEngineLocal": "Le moteur principal reste local",
+    "noNetworkDetected": "Aucun réseau détecté",
+    "provenanceAria": "État des règles prototypes et du stockage",
+    "provenanceSynthetic": "Contenu synthétique · validation clinique requise",
+    "localOnlySession": "Session locale uniquement",
+    "localEngineActive": "Moteur local actif"
+  },
+  "workflowLedger": {
+    "ariaLabel": "Progression de la consultation",
+    "mobileCounter": "Étape {{current}} sur {{total}}",
+    "steps": {
+      "context": "Contexte patient",
+      "syndrome": "Syndrome",
+      "assessment": "Évaluation",
+      "safety": "Revue de sécurité"
+    }
+  },
+  "landing": {
+    "signIn": "Connexion clinicien",
+    "eyebrow": "Aide à la décision clinique hors ligne d'abord",
+    "heroTitleLine1": "Documentez l'évaluation.",
+    "heroTitleLine2": "Gardez le chemin décisionnel visible.",
+    "heroLede": "<brand>VERALA</brand> est un prototype fonctionnel destiné aux équipes de soins primaires confrontées à une connectivité instable. Il enregistre des consultations synthétiques localement et assure la traçabilité de chaque règle provisoire.",
+    "openWorkspace": "Ouvrir l'espace clinicien",
+    "reviewScope": "Examiner le périmètre du prototype",
+    "heroImageAlt": "Clinicien utilisant une tablette et un formulaire d'évaluation papier",
+    "heroCardMark": "Moteur local",
+    "heroCardTitleLine1": "Les règles restent disponibles",
+    "heroCardTitleLine2": "même sans connectivité.",
+    "heroCardSub": "Stockage prototype adossé à <db>IndexedDB</db>",
+    "capabilitiesAria": "Capacités du prototype",
+    "proofs": {
+      "localTitle": "Fonctionne localement",
+      "localBody": "La logique principale des parcours et les dossiers synthétiques résident dans le navigateur.",
+      "traceableTitle": "Règles traçables",
+      "traceableBody": "Chaque résultat affiche sa source, sa date et sa version.",
+      "reviewTitle": "Conçu pour la revue",
+      "reviewBody": "Le contenu clinique est clairement signalé comme en attente de validation par la gouvernance."
+    },
+    "scopeEyebrow": "Première surface fonctionnelle",
+    "scopeTitle": "Trois parcours. Un registre local.",
+    "scopeBody": "Le prototype initial couvre des parcours d'évaluation synthétiques pour l'infection respiratoire aiguë, la maladie diarrhéique aiguë et les symptômes urinaires. Il omet volontairement les détails thérapeutiques jusqu'à la validation du contenu clinique par une gouvernance qualifiée.",
+    "scopeImageAlt": "Illustration schématique d'une tablette clinique hors ligne de terrain",
+    "provenanceEyebrow": "La provenance fait partie de l'interface",
+    "provenanceTitle": "Les règles versionnées ne sont pas cachées derrière le résultat.",
+    "provenanceBody": "La vue de recommandation place la version de la règle, la source, la date d'effet et la limite liée aux données synthétiques à côté du résumé d'évaluation. De futures règles validées pourront remplacer ces versions provisoires sans modifier le moteur de décision local.",
+    "provenanceImageAlt": "Illustration abstraite de documents et registres de recherche superposés",
+    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · Données synthétiques uniquement · Validation clinique requise avant utilisation."
+  },
+  "login": {
+    "defaultDisplayName": "Clinicien prototype",
+    "defaultFacility": "Site de démonstration en soins primaires",
+    "defaultRole": "Clinicien en soins primaires",
+    "asideEyebrow": "Accès à l'espace local",
+    "asideTitleLine1": "Commencez par l'outil,",
+    "asideTitleLine2": "pas par le réseau.",
+    "asideBody": "Ce prototype crée uniquement un profil de clinicien local. Il ne se connecte pas à <firebase>Firebase</firebase> ni à un service d'identité cloud.",
+    "featureOffline": "Continue de fonctionner hors ligne",
+    "featureSynthetic": "Données synthétiques uniquement",
+    "formEyebrow": "Profil du clinicien",
+    "formTitle": "Accéder à l'espace local",
+    "formIntro": "Utilisez un profil synthétique pour cette démonstration. Aucun identifiant n'est transmis ni vérifié.",
+    "displayNameLabel": "Nom affiché",
+    "facilityLabel": "Établissement",
+    "roleLabel": "Rôle",
+    "submit": "Continuer vers le tableau de bord",
+    "footnote": "L'authentification future est volontairement isolée derrière une frontière d'intégration <firebase>Firebase</firebase> prévue."
+  },
+  "dashboard": {
+    "eyebrow": "Espace de travail clinique",
+    "title": "Consulter la charge clinique locale",
+    "intro": "Démarrez une consultation synthétique, consultez les dossiers enregistrés sur cet appareil ou inspectez le registre local des règles.",
+    "newConsultation": "Nouvelle consultation",
+    "snapshotAria": "Aperçu de l'espace local",
+    "metrics": {
+      "localRecordsLabel": "DOSSIERS LOCAUX",
+      "localRecordsSub": "consultations synthétiques",
+      "escalationFlagsLabel": "ALERTES D'ESCALADE",
+      "escalationFlagsSub": "signalées dans les cas tests stockés",
+      "engineStateLabel": "ÉTAT DU MOTEUR",
+      "engineStateLocalOnly": "Local uniquement",
+      "engineStateLocalNetwork": "Local + réseau",
+      "engineStateSub": "l'évaluation des règles ne nécessite jamais de réseau"
+    },
+    "primaryAction": {
+      "eyebrow": "Parcours de consultation",
+      "title": "Démarrer une évaluation documentée.",
+      "body": "Saisissez un code de cas synthétique, choisissez l'un des trois parcours, enregistrez des réponses structurées, puis consultez un résultat provisoire traçable.",
+      "cta": "Démarrer la consultation"
+    },
+    "pathwaysPanel": {
+      "eyebrow": "Parcours disponibles",
+      "badge": "règle provisoire"
+    },
+    "recentPanel": {
+      "eyebrow": "Dossiers locaux récents",
+      "empty": "Aucune consultation n'est encore enregistrée localement.",
+      "viewHistory": "Voir l'historique"
+    }
+  },
+  "consultation": {
+    "eyebrow": "Nouvelle consultation",
+    "title": "Documenter une évaluation synthétique",
+    "defaultClinicianLabel": "Clinicien prototype",
+    "defaultFacility": "Site de démonstration en soins primaires",
+    "errors": {
+      "missingCaseCode": "Saisissez un code de cas synthétique avant de continuer.",
+      "missingSyndrome": "Sélectionnez un parcours pour continuer.",
+      "missingAnswers": "Renseignez chaque réponse d'évaluation synthétique avant de continuer."
+    },
+    "savedToast": "Consultation synthétique enregistrée sur cet appareil.",
+    "step1": {
+      "eyebrow": "Étape 01 · Contexte patient",
+      "title": "Enregistrez uniquement le contexte synthétique minimal.",
+      "lede": "Le prototype évite volontairement les noms de patients, dates de naissance, coordonnées et autres identifiants directs.",
+      "caseCodeLabel": "Code de cas synthétique",
+      "ageBandLabel": "Tranche d'âge",
+      "clinicalSettingLabel": "Cadre clinique"
+    },
+    "step2": {
+      "eyebrow": "Étape 02 · Sélection du syndrome",
+      "title": "Sélectionnez le parcours principal.",
+      "lede": "Seuls trois parcours synthétiques entrent dans le périmètre de <brand>VERALA</brand> <version>v0.1.0</version>."
+    },
+    "step3": {
+      "eyebrow": "Étape 03 · Évaluation structurée",
+      "lede": "Enregistrez les réponses synthétiques. Les éléments liés aux signes de gravité sont ensuite présentés dans une revue de sécurité explicite.",
+      "escalationScreenLabel": "Dépistage synthétique de signes de gravité",
+      "assessmentItemLabel": "Élément d'évaluation"
+    },
+    "step4": {
+      "eyebrow": "Étape 04 · Revue de sécurité",
+      "title": "Confirmez les signaux de sécurité synthétiques enregistrés.",
+      "flagsRecorded_one": "{{count}} signe de gravité synthétique enregistré",
+      "flagsRecorded_other": "{{count}} signes de gravité synthétiques enregistrés",
+      "noFlagsTitle": "Aucun signe de gravité synthétique enregistré",
+      "reviewPathway": "Parcours",
+      "reviewRuleVersion": "Version de la règle",
+      "reviewContentStatus": "Statut du contenu"
+    },
+    "saveAndReview": "Enregistrer et consulter le résultat"
+  },
+  "history": {
+    "eyebrow": "Registre local",
+    "title": "Historique des consultations",
+    "intro": "Seuls les enregistrements synthétiques et non identifiants sauvegardés sur cet appareil apparaissent ci-dessous.",
+    "startConsultation": "Démarrer une consultation",
+    "columns": {
+      "case": "Cas",
+      "pathway": "Parcours",
+      "recorded": "Enregistré le",
+      "ruleVersion": "Version de règle",
+      "state": "État",
+      "open": "Ouvrir"
+    },
+    "empty": {
+      "title": "Aucun dossier local pour l'instant.",
+      "body": "Terminez une consultation synthétique pour créer la première entrée du registre local."
+    }
+  },
+  "recommendation": {
+    "loadingEyebrow": "Recommandation",
+    "loadingTitle": "Chargement du dossier local",
+    "loadingBody": "Ouverture de la consultation synthétique stockée localement…",
+    "notFoundEyebrow": "Recommandation",
+    "notFoundTitle": "Dossier introuvable",
+    "notFoundBody": "Cette consultation n'est pas disponible sur cet appareil.",
+    "returnToHistory": "Retour à l'historique",
+    "eyebrow": "Fiche de recommandation",
+    "title": "Cas synthétique <code>{{caseCode}}</code>",
+    "backToHistory": "Historique des consultations",
+    "sections": {
+      "assessmentSummary": "Résumé de l'évaluation clinique",
+      "redFlags": "Signes de gravité",
+      "management": "Conduite à tenir proposée",
+      "antibiotic": "Recommandation antibiotique",
+      "dose": "Posologie",
+      "duration": "Durée",
+      "referral": "Orientation / réévaluation clinique"
+    },
+    "createdBy": "Dossier synthétique créé le {{date}} par {{clinician}}."
+  },
+  "offline": {
+    "eyebrow": "Disponibilité hors ligne",
+    "title": "État des capacités locales",
+    "heroStatusOffline": "Le mode hors ligne est actif",
+    "heroStatusOnline": "Réseau actuellement disponible",
+    "heroTitle": "Le moteur de décision est stocké avec l'espace de travail.",
+    "heroBody": "Une fois l'application chargée, son jeu de règles local, ses consultations synthétiques, ses préférences et la génération de recommandations ne dépendent plus d'une connexion réseau.",
+    "cards": {
+      "indexedDbTitle": "Registre <db>IndexedDB</db>",
+      "indexedDbBody": "Les règles cliniques, consultations, préférences et l'état de synchronisation sont conservés localement.",
+      "indexedDbNeedsSupport": "Prise en charge navigateur requise",
+      "indexedDbAvailable": "Disponible",
+      "localEngineTitle": "Moteur de règles local",
+      "localEngineBody": "Les règles provisoires structurées sont évaluées dans le navigateur sans requête cloud.",
+      "localEngineAvailable": "Disponible",
+      "connectivityTitle": "Signal de connectivité",
+      "connectivityBodyOnline": "Le navigateur signale une connexion réseau, mais les flux principaux restent locaux.",
+      "connectivityBodyOffline": "Le navigateur ne signale aucune connexion réseau ; les flux locaux restent disponibles.",
+      "connectivityDetected": "Réseau détecté",
+      "connectivityWorkingOffline": "Travail hors ligne"
+    },
+    "simulation": {
+      "eyebrow": "Contrôle de démonstration",
+      "title": "Simuler une session hors ligne",
+      "body": "Cette option ne désactive pas la connexion de votre navigateur. Elle modifie l'état affiché du prototype pour examiner l'interface hors ligne d'abord.",
+      "on": "Simulation activée",
+      "off": "Simulation désactivée"
+    }
+  },
+  "settings": {
+    "eyebrow": "Configuration de l'espace",
+    "title": "Paramètres et registre des règles",
+    "profile": {
+      "eyebrow": "Profil clinicien local",
+      "defaultName": "Clinicien prototype",
+      "roleLabel": "Rôle",
+      "facilityLabel": "Établissement",
+      "notSet": "Non renseigné",
+      "dataHandlingLabel": "Traitement des données",
+      "dataHandlingValue": "Synthétiques, locales uniquement"
+    },
+    "firebase": {
+      "eyebrow": "Frontière <firebase>Firebase</firebase> future",
+      "title": "Non connecté",
+      "body": "L'authentification, la synchronisation cloud, la configuration distante et la persistance restent volontairement non configurées. Le moteur de règles n'en a pas besoin.",
+      "badge": "Intégration prévue"
+    },
+    "offlineState": {
+      "eyebrow": "État d'affichage hors ligne",
+      "title": "Préférence d'espace local",
+      "body": "Utilisez la commande de simulation pour voir comment le prototype signale un usage local uniquement.",
+      "disableSimulation": "Désactiver la simulation hors ligne",
+      "enableSimulation": "Activer la simulation hors ligne"
+    },
+    "about": {
+      "eyebrow": "À propos de <brand>VERALA</brand>",
+      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "paragraph1": "<strongTag>Prototype de recherche fonctionnel.</strongTag> Le contenu clinique est en attente de validation selon le cas.",
+      "paragraph2": "<brand>VERALA</brand> associe <emTag>VERITAS</emTag>, mot latin signifiant vérité, à « LA », issu du nom de famille de l'auteur principal, Boulahia. En tant qu'acronyme technique anglais, il signifie Verification, Evidence, Reasoning, Adaptive, Local et Action.",
+      "verLabel": "V · E · R",
+      "verValue": "Vérification · Preuves · Raisonnement",
+      "alaLabel": "A · L · A",
+      "alaValue": "Adaptatif · Local · Action"
+    },
+    "terminology": {
+      "eyebrow": "Terminologie",
+      "title": "Termes du prototype"
+    },
+    "ruleLedger": {
+      "eyebrow": "JSON structuré local",
+      "title": "Règles provisoires installées"
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page introuvable",
+    "bodyLine1": "Désolé, la page que vous recherchez n'existe pas.",
+    "bodyLine2": "Elle a peut-être été déplacée ou supprimée.",
+    "goHome": "Retour à l'accueil"
+  },
+  "errorBoundary": {
+    "title": "Une erreur inattendue est survenue.",
+    "reload": "Recharger la page"
+  }
+}

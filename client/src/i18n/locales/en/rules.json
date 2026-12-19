@@ -1,0 +1,195 @@
+{
+  "_meta": {
+    "language": "en",
+    "baseRuleVersion": "v0.1.0-placeholder",
+    "translationStatus": "source-placeholder-pending-clinical-review"
+  },
+  "syndromes": {
+    "ari": {
+      "label": "Acute respiratory infection",
+      "shortLabel": "Respiratory symptoms",
+      "description": "Synthetic assessment pathway for a short respiratory presentation."
+    },
+    "diarrhea": {
+      "label": "Acute diarrheal illness",
+      "shortLabel": "Diarrheal illness",
+      "description": "Synthetic assessment pathway for an acute gastrointestinal presentation."
+    },
+    "urinary": {
+      "label": "Urinary symptoms",
+      "shortLabel": "Urinary symptoms",
+      "description": "Synthetic assessment pathway for uncomplicated urinary symptoms."
+    }
+  },
+  "questions": {
+    "ari_duration_short": {
+      "label": "Are the synthetic symptoms recorded as recent-onset?",
+      "help": "Prototype documentation question; it does not establish a diagnosis."
+    },
+    "ari_breathing_distress": {
+      "label": "Is breathing difficulty or visible respiratory distress recorded?",
+      "help": "If present in this synthetic test case, the prototype surfaces an escalation flag."
+    },
+    "ari_reduced_consciousness": {
+      "label": "Is reduced alertness or inability to respond normally recorded?"
+    },
+    "diarrhea_acute_onset": {
+      "label": "Are the synthetic symptoms recorded as acute onset?",
+      "help": "Prototype documentation question; it does not establish a diagnosis."
+    },
+    "diarrhea_severe_dehydration": {
+      "label": "Are signs of severe dehydration recorded?",
+      "help": "If present in this synthetic test case, the prototype surfaces an escalation flag."
+    },
+    "diarrhea_blood_in_stool": {
+      "label": "Is blood in stool recorded?"
+    },
+    "urinary_lower_tract_symptoms": {
+      "label": "Are lower urinary symptoms recorded in this synthetic case?",
+      "help": "Prototype documentation question; it does not establish a diagnosis."
+    },
+    "urinary_fever_flank_pain": {
+      "label": "Are fever or flank pain recorded?",
+      "help": "If present in this synthetic test case, the prototype surfaces an escalation flag."
+    },
+    "urinary_pregnancy_or_complexity": {
+      "label": "Is pregnancy or another complexity factor recorded?"
+    }
+  },
+  "answerChoices": {
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown"
+  },
+  "ageBands": {
+    "child": "Child",
+    "adult": "Adult",
+    "older-adult": "Older adult",
+    "unknown": "Not recorded"
+  },
+  "clinicalSettings": {
+    "primary-care": "Primary-care clinic",
+    "outreach": "Outreach setting",
+    "other": "Other setting"
+  },
+  "rules": {
+    "verala-ari-assessment-v0-1": {
+      "title": "Acute respiratory infection — synthetic assessment pathway"
+    },
+    "verala-diarrhea-assessment-v0-1": {
+      "title": "Acute diarrheal illness — synthetic assessment pathway"
+    },
+    "verala-urinary-assessment-v0-1": {
+      "title": "Urinary symptoms — synthetic assessment pathway"
+    }
+  },
+  "redFlags": {
+    "ari-respiratory-distress": {
+      "label": "Breathing difficulty or visible respiratory distress",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    },
+    "ari-reduced-consciousness": {
+      "label": "Reduced alertness or abnormal responsiveness",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    },
+    "diarrhea-severe-dehydration": {
+      "label": "Signs of severe dehydration",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    },
+    "diarrhea-blood-in-stool": {
+      "label": "Blood in stool",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    },
+    "urinary-fever-flank-pain": {
+      "label": "Fever or flank pain",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    },
+    "urinary-pregnancy-complexity": {
+      "label": "Pregnancy or complexity factor",
+      "action": "Documented synthetic escalation trigger; use local urgent-review protocol."
+    }
+  },
+  "defaults": {
+    "recommendation": "No validated clinical management recommendation is included in this prototype. Use local, approved clinical protocols and professional judgment.",
+    "antibioticRecommendation": "No antibiotic recommendation, dose, class, or duration is supplied in this synthetic placeholder rule.",
+    "dose": "Not provided — placeholder rule.",
+    "duration": "Not provided — placeholder rule.",
+    "referral": "When a synthetic escalation flag is present, follow the locally approved urgent clinical review or referral process.",
+    "noAutomatedReferral": "No automated referral decision is made by this prototype.",
+    "source": "Synthetic placeholder content for <brand>VERALA</brand> software demonstration — clinical validation required.",
+    "country": "Not specified",
+    "contentStatusPlaceholder": "Synthetic placeholder · validation required"
+  },
+  "summaries": {
+    "redFlag": "Synthetic escalation triggers were recorded. This prototype cannot diagnose or choose treatment.",
+    "criteriaMet": "The synthetic assessment pathway was completed. This prototype supplies no validated clinical treatment recommendation.",
+    "criteriaIncomplete": "The synthetic pathway criteria were not fully recorded. Review the assessment and local protocol."
+  },
+  "statuses": {
+    "placeholder": "placeholder",
+    "flagged": "Flagged",
+    "placeholderCapitalized": "Placeholder",
+    "syntheticEscalationRecorded": "Synthetic escalation recorded",
+    "placeholderOutput": "Placeholder output"
+  },
+  "provenance": {
+    "eyebrow": "Rule provenance",
+    "ruleId": "Rule ID",
+    "version": "Version",
+    "effectiveDate": "Effective date",
+    "source": "Source",
+    "country": "Country",
+    "storage": "Storage",
+    "storageValue": "Local <db>IndexedDB</db> only"
+  },
+  "terminology": {
+    "cdss": {
+      "term": "CDSS",
+      "definition": "Clinical Decision Support System."
+    },
+    "offlineFirst": {
+      "term": "Offline-first",
+      "definition": "Core clinical functions remain available without network connectivity."
+    },
+    "localRuleEngine": {
+      "term": "Local rule engine",
+      "definition": "Clinical rules execute locally rather than requiring cloud execution."
+    },
+    "ruleVersion": {
+      "term": "Rule version",
+      "definition": "The specific clinical rule version used to generate a recommendation."
+    },
+    "decisionTrace": {
+      "term": "Decision trace",
+      "definition": "The sequence of rule evaluations leading to a recommendation."
+    },
+    "localConfiguration": {
+      "term": "Local configuration",
+      "definition": "Facility or regional parameters applied without changing the underlying software."
+    },
+    "antimicrobialStewardship": {
+      "term": "Antimicrobial stewardship",
+      "definition": "Structured support intended to improve antimicrobial selection and use."
+    },
+    "antimicrobialUseSurveillance": {
+      "term": "Antimicrobial-use surveillance",
+      "definition": "Structured capture of prescribing and consumption-related information."
+    },
+    "aware": {
+      "term": "AWaRe",
+      "definition": "<whoAware>WHO AWaRe</whoAware> — Access, Watch, Reserve classification."
+    }
+  },
+  "disclaimers": {
+    "landingBoundary": "Decision support only — not autonomous diagnosis or treatment selection.",
+    "dashboardBoundary": "Prototype only: not a diagnostic or prescribing system.",
+    "syntheticDataNote": "<strongTag>Synthetic data only.</strongTag> Do not enter real patient identifiers in this prototype.",
+    "noCloudSync": "No cloud synchronization is enabled in <version>v0.1.0</version>.",
+    "noFlagNotClinicalDetermination": "The absence of a flag in this prototype is not a clinical determination. Review local protocol and clinical judgment.",
+    "noFlagNotDiagnosticConclusion": "No synthetic escalation flags were recorded. This is not a diagnostic conclusion.",
+    "clinicalDecisionSupportBanner": "Clinical decision support prototype",
+    "validationRequired": "<strongTag>Validation required.</strongTag> This record contains synthetic placeholder rules and must not guide real patient diagnosis, treatment, antibiotic prescribing, or referral.",
+    "scopeNote": "<strongTag>Scope note:</strongTag> A production deployment should independently validate service-worker caching, browser storage quotas, encrypted-device controls, clinical governance, and recovery behaviour in its intended operating settings.",
+    "ruleLedgerNote": "All installed rules are synthetic placeholders. Replace them only through qualified clinical governance and version-controlled review."
+  }
+}
