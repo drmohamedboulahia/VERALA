@@ -66,6 +66,8 @@ export interface OllamaModelsStatus {
 export interface LlmGenerateOptions {
   signal?: AbortSignal;
   temperature?: number;
+  /** Optional streaming callback invoked progressively when Ollama streams NDJSON chunks. */
+  onToken?: (delta: string, accumulated: string) => void;
 }
 
 export interface LlmGenerateResult {

@@ -98,14 +98,53 @@ describe("Layer 2B grounded prompt builders & citations", () => {
     });
 
     expect(messages[0].content).toContain("Arabic / العربية (ar)");
+    expect(messages[0].content).toContain("العربية الفصحى");
+    expect(messages[0].content).toMatch(/Do NOT write sentences or explanations in English/i);
+    expect(messages[0].content).toContain("[syn-guide-ari-01]");
     expect(messages[0].content).toMatch(/urgent medical care/i);
     expect(messages[0].content).toMatch(/follow-up/i);
     expect(messages[0].content).toContain("Never invent diagnoses");
+    expect(messages[1].content).toContain("العربية الفصحى");
     expect(messages[1].content).toContain("SYN-ARI-001");
     expect(messages[1].content).toContain("Difficulty breathing");
     for (const excerpt of excerpts) {
       expect(messages[1].content).toContain(`[${excerpt.id}]`);
     }
+  });
+
+  it("enforces strict non-English reminders in user prompts for fr, es, and ar", () => {
+    const excerpts = SAMPLE_GUIDELINES.slice(0, 2);
+    const frMessages = buildHandoverNoteMessages({
+      syndrome: "ari",
+      decision: MOCK_RED_FLAG_DECISION,
+      excerpts,
+      language: "fr",
+    });
+    expect(frMessages[0].content).toMatch(/strictly in natural clinical French/i);
+    expect(frMessages[1].content).toMatch(/strictement en français/i);
+
+    const esMessages = buildFollowUpQaMessages(
+      {
+        syndrome: "ari",
+        decision: MOCK_RED_FLAG_DECISION,
+        excerpts,
+        language: "es",
+      },
+      "¿Qué signos de alarma hay?"
+    );
+    expect(esMessages[0].content).toMatch(/strictly in natural clinical Spanish/i);
+    expect(esMessages[1].content).toMatch(/estrictamente en español/i);
+
+    const arHandover = buildHandoverNoteMessages({
+      syndrome: "ari",
+      decision: MOCK_RED_FLAG_DECISION,
+      excerpts,
+      language: "ar",
+    });
+    expect(arHandover[0].content).toContain("العربية الفصحى");
+    expect(arHandover[0].content).toContain("Latin script");
+    expect(arHandover[1].content).toContain("لا تكتب الجمل أو التفسيرات بالإنجليزية");
+    expect(arHandover[1].content).toContain("[syn-guide-ari-01]");
   });
 
   it("builds grounded follow-up Q&A prompt instructing model to admit uncovered details", () => {
@@ -269,6 +308,138 @@ describe("OllamaMedGemmaProvider & dual-model readiness", () => {
     expect(status.llm.model).toBe(DEFAULT_LLM_MODEL);
     expect(status.llm.available).toBe(true);
     expect(status.llm.reason).toBeUndefined();
+  });
+
+  it("streams NDJSON chunks progressively across split UTF-8 and line boundaries, ignoring thinking traces", async () => {
+    const encoder = new TextEncoder();
+    const lines = [
+      JSON.stringify({
+        model: "medgemma2:e4b",
+        message: { thinking: "hidden chain of thought" },
+        done: false,
+      }),
+      JSON.stringify({
+        model: "medgemma2:e4b",
+        message: { content: "ملخص " },
+        done: false,
+      }),
+      JSON.stringify({
+        model: "medgemma2:e4b",
+        message: { content: "سريري [syn-guide-ari-01]" },
+        done: false,
+      }),
+      JSON.stringify({
+        model: "medgemma2:e4b-q4",
+        message: { content: "." },
+        done: true,
+      }),
+      JSON.stringify({
+        model: "medgemma2:e4b-q4",
+        message: { content: " SHOULD_BE_IGNORED" },
+        done: false,
+      }),
+    ].join("\n") + "\n";
+
+    const fullBytes = encoder.encode(lines);
+    // Locate a multi-byte Arabic character in "ملخص " so we split right through the middle of its UTF-8 sequence.
+    const arabicByteIndex = fullBytes.indexOf(0xd9);
+    expect(arabicByteIndex).toBeGreaterThan(0);
+
+    const chunkSlices: Uint8Array[] = [
+      fullBytes.slice(0, arabicByteIndex + 1),
+      fullBytes.slice(arabicByteIndex + 1, arabicByteIndex + 40),
+      fullBytes.slice(arabicByteIndex + 40),
+    ];
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const slice of chunkSlices) {
+          controller.enqueue(slice);
+        }
+        controller.close();
+      },
+    });
+
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(stream, {
+        status: 200,
+        headers: { "Content-Type": "application/x-ndjson" },
+      })
+    );
+
+    const provider = new OllamaMedGemmaProvider({
+      baseUrl: "http://localhost:11434",
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    const seen: Array<{ delta: string; accumulated: string }> = [];
+    const result = await provider.chat([{ role: "user", content: "Draft in Arabic" }], {
+      onToken: (delta, accumulated) => {
+        seen.push({ delta, accumulated });
+      },
+    });
+
+    const [, init] = mockFetch.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body)).stream).toBe(true);
+    expect(seen).toEqual([
+      { delta: "ملخص ", accumulated: "ملخص " },
+      { delta: "سريري [syn-guide-ari-01]", accumulated: "ملخص سريري [syn-guide-ari-01]" },
+      { delta: ".", accumulated: "ملخص سريري [syn-guide-ari-01]." },
+    ]);
+    expect(result).toEqual({
+      content: "ملخص سريري [syn-guide-ari-01].",
+      model: "medgemma2:e4b-q4",
+      providerId: provider.id,
+    });
+  });
+
+  it("cancels NDJSON streaming cleanly via AbortSignal mid-stream without warning spam", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const encoder = new TextEncoder();
+    const abortController = new AbortController();
+
+    let streamController: ReadableStreamDefaultController<Uint8Array> | null = null;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        streamController = controller;
+        controller.enqueue(
+          encoder.encode(
+            `${JSON.stringify({
+              model: DEFAULT_LLM_MODEL,
+              message: { content: "Partial token " },
+              done: false,
+            })}\n`
+          )
+        );
+      },
+    });
+
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(stream, {
+        status: 200,
+        headers: { "Content-Type": "application/x-ndjson" },
+      })
+    );
+
+    const provider = new OllamaMedGemmaProvider({
+      baseUrl: "http://localhost:11434",
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    const deltas: string[] = [];
+    const promise = provider.chat([{ role: "user", content: "Stream test" }], {
+      signal: abortController.signal,
+      onToken: (delta) => {
+        deltas.push(delta);
+        // Abort after the first chunk arrives while waiting for subsequent chunks.
+        abortController.abort();
+      },
+    });
+
+    await expect(promise).rejects.toMatchObject({ name: "AbortError" });
+    expect(deltas).toEqual(["Partial token "]);
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(streamController).not.toBeNull();
   });
 
   it("keeps healthCheck silent on unreachable Ollama and auto-check disabled without window", async () => {

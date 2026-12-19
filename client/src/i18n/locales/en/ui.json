@@ -42,8 +42,8 @@
     }
   },
   "appShell": {
-    "defaultClinicianName": "Prototype clinician",
-    "defaultClinicianFacility": "Local-only workspace",
+    "defaultClinicianName": "Prototype Clinician",
+    "defaultClinicianFacility": "Primary care demonstration site",
     "workingLocally": "Working locally",
     "networkAvailable": "Network available",
     "coreEngineLocal": "Core engine remains local",

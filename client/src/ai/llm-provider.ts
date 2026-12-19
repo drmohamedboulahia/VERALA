@@ -159,9 +159,47 @@ function createCombinedAbortSignal(timeoutMs: number, externalSignal?: AbortSign
   };
 }
 
+interface OllamaChatStreamChunk {
+  model?: string;
+  message?: {
+    content?: string;
+    thinking?: string;
+  };
+  done?: boolean;
+  error?: string;
+}
+
+function readStreamChunk(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  signal: AbortSignal
+): Promise<ReadableStreamReadResult<Uint8Array>> {
+  if (signal.aborted) {
+    return Promise.reject(createAbortError("Local AI generation was cancelled."));
+  }
+
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      reject(createAbortError("Local AI generation was cancelled."));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+
+    reader.read().then(
+      (result) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(result);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      }
+    );
+  });
+}
+
 /**
  * Local Ollama implementation of `ClinicalLlmProvider` targeting `medgemma2:e4b`.
- * Uses `stream: false`, `temperature: 0.2`, and a 120s default timeout to accommodate cold loads.
+ * Supports progressive NDJSON streaming when `onToken` is provided, and `stream: false` otherwise.
+ * Uses `temperature: 0.2` and a 120s default timeout to accommodate cold loads.
  */
 export class OllamaMedGemmaProvider implements ClinicalLlmProvider {
   readonly id = OLLAMA_MEDGEMMA_PROVIDER_ID;
@@ -228,6 +266,7 @@ export class OllamaMedGemmaProvider implements ClinicalLlmProvider {
       throw createAbortError("Local AI generation was cancelled.");
     }
 
+    const useStream = typeof options.onToken === "function";
     const requestTimeoutMs = Math.max(this.timeoutMs, this.chatTimeoutMs);
     const { signal, didTimeout, wasExternallyAborted, cleanup } = createCombinedAbortSignal(
       requestTimeoutMs,
@@ -238,11 +277,14 @@ export class OllamaMedGemmaProvider implements ClinicalLlmProvider {
       const response = await this.fetchImpl(`${this.baseUrl}/api/chat`, {
         method: "POST",
         signal,
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: useStream ? "application/x-ndjson, application/json" : "application/json",
+        },
         body: JSON.stringify({
           model: this.model,
           messages,
-          stream: false,
+          stream: useStream,
           options: {
             temperature: options.temperature ?? 0.2,
           },
@@ -261,6 +303,111 @@ export class OllamaMedGemmaProvider implements ClinicalLlmProvider {
           : `Ollama /api/chat request failed with status ${response.status}.`;
         console.warn("[VERALA local-llm]", message);
         throw new Error(message);
+      }
+
+      if (useStream) {
+        if (!response.body) {
+          const message = "Ollama /api/chat streaming response has no readable body.";
+          console.warn("[VERALA local-llm]", message);
+          throw new Error(message);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let accumulated = "";
+        let resolvedModel = this.model;
+        let done = false;
+        let streamEnded = false;
+
+        const processLine = (rawLine: string): boolean => {
+          const line = rawLine.trim();
+          if (!line) return false;
+
+          let chunk: OllamaChatStreamChunk;
+          try {
+            chunk = JSON.parse(line) as OllamaChatStreamChunk;
+          } catch {
+            const message = "Ollama /api/chat returned a malformed NDJSON stream chunk.";
+            console.warn("[VERALA local-llm]", message);
+            throw new Error(message);
+          }
+
+          if (typeof chunk?.error === "string" && chunk.error.trim()) {
+            const message = `Ollama /api/chat error: ${chunk.error.trim().slice(0, 240)}`;
+            console.warn("[VERALA local-llm]", message);
+            throw new Error(message);
+          }
+
+          if (typeof chunk?.model === "string" && chunk.model.trim()) {
+            resolvedModel = chunk.model.trim();
+          }
+
+          // Ignore chunk.message?.thinking traces and emit only visible message content.
+          const delta =
+            typeof chunk?.message?.content === "string" ? chunk.message.content : "";
+          if (delta.length > 0) {
+            accumulated += delta;
+            options.onToken?.(delta, accumulated);
+          }
+
+          return chunk?.done === true;
+        };
+
+        try {
+          while (!done) {
+            if (signal.aborted) {
+              throw createAbortError("Local AI generation was cancelled.");
+            }
+            const { value, done: readerDone } = await readStreamChunk(reader, signal);
+            if (value) {
+              buffer += decoder.decode(value, { stream: true });
+              let newlineIndex = buffer.indexOf("\n");
+              while (newlineIndex !== -1) {
+                const line = buffer.slice(0, newlineIndex);
+                buffer = buffer.slice(newlineIndex + 1);
+                if (processLine(line)) {
+                  done = true;
+                  break;
+                }
+                newlineIndex = buffer.indexOf("\n");
+              }
+            }
+            if (readerDone) {
+              streamEnded = true;
+              break;
+            }
+          }
+
+          buffer += decoder.decode();
+          if (!done && buffer.trim()) {
+            processLine(buffer);
+          }
+        } finally {
+          if (!streamEnded) {
+            reader.cancel().catch(() => {});
+          }
+          try {
+            reader.releaseLock();
+          } catch {
+            // Ignore if the stream already released the lock.
+          }
+        }
+
+        const content = accumulated.trim();
+        if (!content) {
+          const message = "Ollama /api/chat returned an empty response.";
+          console.warn("[VERALA local-llm]", message);
+          throw new Error(message);
+        }
+
+        saveLocalAiConfig({ lastConnectedBaseUrl: this.baseUrl });
+
+        return {
+          content,
+          model: resolvedModel,
+          providerId: this.id,
+        };
       }
 
       const payload = (await response.json()) as {

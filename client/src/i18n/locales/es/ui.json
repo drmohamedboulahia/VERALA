@@ -42,8 +42,8 @@
     }
   },
   "appShell": {
-    "defaultClinicianName": "Profesional clínico de prototipo",
-    "defaultClinicianFacility": "Espacio exclusivamente local",
+    "defaultClinicianName": "Clínico de prototipo",
+    "defaultClinicianFacility": "Centro de demostración de atención primaria",
     "workingLocally": "Trabajo local",
     "networkAvailable": "Red disponible",
     "coreEngineLocal": "El motor principal sigue siendo local",

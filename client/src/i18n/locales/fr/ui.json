@@ -43,7 +43,7 @@
   },
   "appShell": {
     "defaultClinicianName": "Clinicien prototype",
-    "defaultClinicianFacility": "Espace de travail local uniquement",
+    "defaultClinicianFacility": "Site de démonstration en soins primaires",
     "workingLocally": "Fonctionnement local",
     "networkAvailable": "Réseau disponible",
     "coreEngineLocal": "Le moteur principal reste local",

@@ -11,9 +11,16 @@ export const MAX_GROUNDING_EXCERPTS = 3;
 
 const LANGUAGE_INSTRUCTIONS: Record<SupportedDraftLanguage, string> = {
   en: "English (en)",
-  fr: "French / Français (fr)",
-  es: "Spanish / Español (es)",
-  ar: "Arabic / العربية (ar) — write clear, natural Modern Standard Arabic while keeping technical IDs (such as rule IDs and [EXCERPT-ID] citations) exactly verbatim in Latin characters.",
+  fr: "French / Français (fr) — write ALL prose, headings, and bullet points strictly in natural clinical French. Do NOT respond in English. Keep only canonical technical IDs (rule IDs, rule versions, and [EXCERPT-ID] citations like [syn-guide-ari-01]) verbatim in Latin script.",
+  es: "Spanish / Español (es) — write ALL prose, headings, and bullet points strictly in natural clinical Spanish. Do NOT respond in English. Keep only canonical technical IDs (rule IDs, rule versions, and [EXCERPT-ID] citations like [syn-guide-ari-01]) verbatim in Latin script.",
+  ar: "Arabic / العربية (ar) — write ALL prose, headings, and bullet points strictly in clear, natural Modern Standard Arabic (العربية الفصحى). Do NOT write sentences or explanations in English. Keep ONLY canonical technical IDs (such as rule IDs like SYN-ARI-001, rule versions, and inline citations like [syn-guide-ari-01]) verbatim in Latin script.",
+};
+
+const USER_LANGUAGE_REMINDERS: Record<SupportedDraftLanguage, string> = {
+  en: "",
+  fr: " Important: Rédigez toute la réponse strictement en français (headings, bullets, and prose). Ne répondez pas en anglais ; conservez uniquement les identifiants techniques canoniques comme [syn-guide-ari-01] en caractères latins.",
+  es: " Importante: Redacte toda la respuesta estrictamente en español (encabezados, viñetas y texto). No responda en inglés; conserve únicamente los identificadores técnicos canónicos como [syn-guide-ari-01] en caracteres latinos.",
+  ar: " مهم: اكتب المسودة كاملة باللغة العربية الفصحى الواضحة فقط (العناوين والنقاط والشرح). لا تكتب الجمل أو التفسيرات بالإنجليزية، واحتفظ فقط بالمعرّفات التقنية القياسية مثل [syn-guide-ari-01] و SYN-ARI-001 كما هي بالأحرف اللاتينية.",
 };
 
 export interface GroundedPromptContext {
@@ -172,7 +179,7 @@ export function buildHandoverNoteMessages(context: GroundedPromptContext): LlmCh
     "",
     formatExcerptsContext(excerpts),
     "",
-    "Write the grounded shift handover note now.",
+    "Write the grounded shift handover note now." + USER_LANGUAGE_REMINDERS[language],
   ].join("\n");
 
   return [
@@ -206,7 +213,7 @@ export function buildPatientSummaryMessages(context: GroundedPromptContext): Llm
     "",
     formatExcerptsContext(excerpts),
     "",
-    "Write the plain-language patient summary now.",
+    "Write the plain-language patient summary now." + USER_LANGUAGE_REMINDERS[language],
   ].join("\n");
 
   return [
@@ -246,7 +253,7 @@ export function buildFollowUpQaMessages(
     `=== CLINICIAN QUESTION ===`,
     cleanedQuestion,
     "",
-    "Provide a concise, strictly grounded answer.",
+    "Provide a concise, strictly grounded answer." + USER_LANGUAGE_REMINDERS[language],
   ].join("\n");
 
   return [

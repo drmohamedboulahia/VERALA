@@ -16,7 +16,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -63,9 +63,209 @@ interface LocalAssistantPanelProps {
   llmProvider?: ClinicalLlmProvider;
 }
 
+const INLINE_TOKEN_PATTERN =
+  /(\*\*[^*\r\n]+?\*\*|(?<!\w)__[^_\r\n]+?__(?!\w)|`[^`\r\n]+`|\[[A-Za-z0-9][A-Za-z0-9._-]*\]|\*(?!\s)[^*\r\n]+?(?<!\s)\*)/g;
+
+function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let tokenIndex = 0;
+
+  for (const match of Array.from(text.matchAll(INLINE_TOKEN_PATTERN))) {
+    const start = match.index ?? 0;
+    const raw = match[0];
+    if (start > lastIndex) {
+      nodes.push(text.slice(lastIndex, start));
+    }
+
+    const key = `${keyPrefix}-${tokenIndex++}`;
+    if (
+      (raw.startsWith("**") && raw.endsWith("**") && raw.length > 4) ||
+      (raw.startsWith("__") && raw.endsWith("__") && raw.length > 4)
+    ) {
+      nodes.push(
+        <strong key={key} className="font-semibold text-[#263A5B]">
+          {renderInlineMarkdown(raw.slice(2, -2), key)}
+        </strong>
+      );
+    } else if (raw.startsWith("`") && raw.endsWith("`") && raw.length > 2) {
+      nodes.push(
+        <code
+          key={key}
+          dir="ltr"
+          className="inline-block rounded-sm bg-[#F7F5EF] px-1 font-mono text-[0.9em] text-[#263A5B]"
+        >
+          {raw.slice(1, -1)}
+        </code>
+      );
+    } else if (raw.startsWith("[") && raw.endsWith("]") && raw.length > 2) {
+      nodes.push(
+        <span
+          key={key}
+          dir="ltr"
+          className="inline-block font-mono text-[0.92em] font-medium text-[#263A5B]"
+        >
+          {raw}
+        </span>
+      );
+    } else if (raw.startsWith("*") && raw.endsWith("*") && raw.length > 2) {
+      nodes.push(
+        <em key={key} className="italic">
+          {renderInlineMarkdown(raw.slice(1, -1), key)}
+        </em>
+      );
+    } else {
+      nodes.push(raw);
+    }
+
+    lastIndex = start + raw.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+}
+
+/**
+ * Minimal, safe React Markdown renderer for Layer 2B drafts.
+ * Supports headings, bold/italic, inline code, canonical `[ID]` citations (`dir="ltr"`),
+ * bullet lists, ordered lists, horizontal rules, and paragraphs without raw HTML injection.
+ */
+function DraftMarkdown({ content }: { content: string }) {
+  const blocks = useMemo(() => {
+    const lines = content.replace(/\r\n/g, "\n").split("\n");
+    const result: ReactNode[] = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        i += 1;
+        continue;
+      }
+
+      if (/^[-*_]{3,}$/.test(trimmed)) {
+        result.push(<hr key={`hr-${i}`} className="my-2 border-[#E2E0D7]" />);
+        i += 1;
+        continue;
+      }
+
+      const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const text = headingMatch[2].trim();
+        const headingClass =
+          level <= 2
+            ? "m-0 mt-3 first:mt-0 font-sans text-sm font-bold text-[#263A5B]"
+            : "m-0 mt-2.5 first:mt-0 font-sans text-[13px] font-bold text-[#263A5B]";
+        result.push(
+          level <= 2 ? (
+            <h4 key={`h-${i}`} className={headingClass}>
+              {renderInlineMarkdown(text, `h-${i}`)}
+            </h4>
+          ) : (
+            <h5 key={`h-${i}`} className={headingClass}>
+              {renderInlineMarkdown(text, `h-${i}`)}
+            </h5>
+          )
+        );
+        i += 1;
+        continue;
+      }
+
+      if (/^\s*[-*•]\s+/.test(line)) {
+        const start = i;
+        const items: string[] = [];
+        while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*•]\s+/, ""));
+          i += 1;
+        }
+        result.push(
+          <ul key={`ul-${start}`} className="m-0 list-disc space-y-1 ps-5">
+            {items.map((item, idx) => (
+              <li key={`ul-${start}-${idx}`}>
+                {renderInlineMarkdown(item, `ul-${start}-${idx}`)}
+              </li>
+            ))}
+          </ul>
+        );
+        continue;
+      }
+
+      if (/^\s*\d+[.)]\s+/.test(line)) {
+        const start = i;
+        const items: string[] = [];
+        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+[.)]\s+/, ""));
+          i += 1;
+        }
+        result.push(
+          <ol key={`ol-${start}`} className="m-0 list-decimal space-y-1 ps-5">
+            {items.map((item, idx) => (
+              <li key={`ol-${start}-${idx}`}>
+                {renderInlineMarkdown(item, `ol-${start}-${idx}`)}
+              </li>
+            ))}
+          </ol>
+        );
+        continue;
+      }
+
+      const start = i;
+      const paraLines: string[] = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== "" &&
+        !/^(#{1,6})\s+/.test(lines[i]) &&
+        !/^\s*[-*•]\s+/.test(lines[i]) &&
+        !/^\s*\d+[.)]\s+/.test(lines[i]) &&
+        !/^[-*_]{3,}$/.test(lines[i].trim())
+      ) {
+        paraLines.push(lines[i]);
+        i += 1;
+      }
+
+      result.push(
+        <p key={`p-${start}`} className="m-0">
+          {paraLines.map((pLine, idx) => (
+            <Fragment key={`p-${start}-${idx}`}>
+              {idx > 0 && <br />}
+              {renderInlineMarkdown(pLine, `p-${start}-${idx}`)}
+            </Fragment>
+          ))}
+        </p>
+      );
+    }
+
+    return result;
+  }, [content]);
+
+  return <>{blocks}</>;
+}
+
+function stripMarkdownForCopy(markdown: string): string {
+  return markdown
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => {
+      const heading = line.match(/^#{1,6}\s+(.*)$/);
+      const base = heading ? heading[1] : line;
+      return base
+        .replace(/\*\*([^*\r\n]+?)\*\*/g, "$1")
+        .replace(/(?<!\w)__([^_\r\n]+?)__(?!\w)/g, "$1")
+        .replace(/`([^`\r\n]+)`/g, "$1")
+        .replace(/\*(?!\s)([^*\r\n]+?)(?<!\s)\*/g, "$1");
+    })
+    .join("\n")
+    .trim();
+}
+
 export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanelProps) {
   const { t, i18n } = useTranslation("ui");
-  const activeLocale = normalizeDraftLanguage(i18n.resolvedLanguage ?? i18n.language);
 
   const [expanded, setExpanded] = useState(false);
   const [availability, setAvailability] = useState<AvailabilityState>("idle");
@@ -173,8 +373,13 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
     if (activeTask) return;
     if (task === "qa" && !followUpQuestion?.trim()) return;
 
+    // Resolve the active UI language fresh at click time so language switches always take effect.
+    const requestLocale = normalizeDraftLanguage(i18n.resolvedLanguage || i18n.language);
+    const trimmedQuestion = task === "qa" ? followUpQuestion?.trim() : undefined;
+
     setErrorMsg(null);
     setCopied(false);
+    setDraft(null);
     setActiveTask(task);
 
     const controller = new AbortController();
@@ -184,7 +389,7 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
       syndrome: record.syndrome,
       decision: record.decision,
       excerpts: groundingExcerpts,
-      language: activeLocale,
+      language: requestLocale,
       caseCode: record.caseCode,
       patientAgeBand: record.patientAgeBand,
       clinicalSetting: record.clinicalSetting,
@@ -195,7 +400,7 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
         ? buildHandoverNoteMessages(promptContext)
         : task === "patientSummary"
           ? buildPatientSummaryMessages(promptContext)
-          : buildFollowUpQaMessages(promptContext, followUpQuestion ?? "");
+          : buildFollowUpQaMessages(promptContext, trimmedQuestion ?? "");
 
     const allowedIds = groundingExcerpts.map((chunk) => chunk.id);
 
@@ -203,6 +408,17 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
       const result = await activeLlmProvider.chat(messages, {
         signal: controller.signal,
         temperature: 0.2,
+        onToken: (_delta, accumulated) => {
+          if (controller.signal.aborted) return;
+          setDraft({
+            task,
+            content: accumulated,
+            model: activeLlmProvider.model,
+            language: requestLocale,
+            citedIds: extractCitedExcerptIds(accumulated, allowedIds),
+            question: trimmedQuestion,
+          });
+        },
       });
 
       const citedIds = extractCitedExcerptIds(result.content, allowedIds);
@@ -211,9 +427,9 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
         task,
         content: result.content,
         model: result.model,
-        language: activeLocale,
+        language: requestLocale,
         citedIds,
-        question: task === "qa" ? followUpQuestion?.trim() : undefined,
+        question: trimmedQuestion,
       });
     } catch (error) {
       if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) {
@@ -236,7 +452,7 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
   async function handleCopy() {
     if (!draft) return;
     try {
-      await navigator.clipboard.writeText(draft.content);
+      await navigator.clipboard.writeText(stripMarkdownForCopy(draft.content));
       setCopied(true);
       toast.success(t("recommendation.localAssistant.copiedToast"));
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -575,13 +791,19 @@ export function LocalAssistantPanel({ record, llmProvider }: LocalAssistantPanel
               </header>
 
               {draft.question && (
-                <p className="m-0 border-s-2 border-[#263A5B]/35 bg-[#F7F5EF] px-3 py-2 text-xs text-[#263A5B]">
+                <p
+                  dir="auto"
+                  className="m-0 border-s-2 border-[#263A5B]/35 bg-[#F7F5EF] px-3 py-2 text-start text-xs text-[#263A5B]"
+                >
                   {draft.question}
                 </p>
               )}
 
-              <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#20252B]">
-                {draft.content}
+              <div
+                dir={draft.language === "ar" ? "rtl" : "ltr"}
+                className="space-y-2.5 break-words text-start text-sm leading-relaxed text-[#20252B]"
+              >
+                <DraftMarkdown content={draft.content} />
               </div>
 
               <footer className="border-t border-[#E2E0D7] pt-2.5 text-[11px]">

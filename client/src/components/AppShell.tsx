@@ -3,11 +3,29 @@ import { ClipboardPlus, Clock3, CloudOff, LayoutDashboard, Radio, Settings2, Wif
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
 import { useAppState } from "@/contexts/AppState";
+import { resources } from "@/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { StatusPill } from "./StatusPill";
 import { VeralaLogo } from "./VeralaLogo";
 
 const RULESET_VERSION = "v0.1.0-placeholder";
+
+const DEFAULT_CLINICIAN_NAMES = new Set(
+  Object.values(resources).flatMap((bundle) => [
+    bundle.ui.appShell.defaultClinicianName.trim().toLowerCase(),
+    bundle.ui.login.defaultDisplayName.trim().toLowerCase(),
+    bundle.ui.consultation.defaultClinicianLabel.trim().toLowerCase(),
+    bundle.ui.settings.profile.defaultName.trim().toLowerCase(),
+  ])
+);
+
+const DEFAULT_CLINICIAN_FACILITIES = new Set(
+  Object.values(resources).flatMap((bundle) => [
+    bundle.ui.appShell.defaultClinicianFacility.trim().toLowerCase(),
+    bundle.ui.login.defaultFacility.trim().toLowerCase(),
+    bundle.ui.consultation.defaultFacility.trim().toLowerCase(),
+  ])
+);
 
 const navItems = [
   { href: "/app", key: "dashboard", icon: LayoutDashboard },
@@ -29,6 +47,17 @@ export function AppShell({
   const { t } = useTranslation("ui");
   const [location] = useLocation();
   const { clinician, isOffline, networkAvailable } = useAppState();
+
+  const rawClinicianName = clinician?.displayName?.trim();
+  const rawClinicianFacility = clinician?.facility?.trim();
+  const clinicianDisplayName =
+    !rawClinicianName || DEFAULT_CLINICIAN_NAMES.has(rawClinicianName.toLowerCase())
+      ? t("appShell.defaultClinicianName")
+      : rawClinicianName;
+  const clinicianFacility =
+    !rawClinicianFacility || DEFAULT_CLINICIAN_FACILITIES.has(rawClinicianFacility.toLowerCase())
+      ? t("appShell.defaultClinicianFacility")
+      : rawClinicianFacility;
 
   function isNavActive(href: string) {
     return (
@@ -90,8 +119,8 @@ export function AppShell({
           <div className="clinician-chip">
             <span className="clinician-chip__dot" />
             <span>
-              <strong>{clinician?.displayName || t("appShell.defaultClinicianName")}</strong>
-              <small>{clinician?.facility || t("appShell.defaultClinicianFacility")}</small>
+              <strong>{clinicianDisplayName}</strong>
+              <small>{clinicianFacility}</small>
             </span>
           </div>
         </div>

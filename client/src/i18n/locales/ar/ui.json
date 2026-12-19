@@ -43,7 +43,7 @@
   },
   "appShell": {
     "defaultClinicianName": "ممارس سريري (نموذج أولي)",
-    "defaultClinicianFacility": "مساحة عمل محلية فقط",
+    "defaultClinicianFacility": "موقع عرض الرعاية الأولية",
     "workingLocally": "العمل محليًا",
     "networkAvailable": "الشبكة متاحة",
     "coreEngineLocal": "المحرك الأساسي يعمل محليًا",
