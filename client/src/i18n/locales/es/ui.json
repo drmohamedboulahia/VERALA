@@ -93,7 +93,7 @@
     "provenanceTitle": "Las reglas versionadas no se ocultan detrás del resultado.",
     "provenanceBody": "La vista de recomendación sitúa la versión de la regla, la fuente, la fecha de vigencia y el límite de contenido sintético junto al resumen de evaluación. Futuras reglas validadas podrán reemplazar estas versiones provisionales sin modificar el motor de decisión local.",
     "provenanceImageAlt": "Ilustración abstracta de materiales y registros de investigación en capas",
-    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · Solo datos sintéticos · Se requiere validación clínica antes de su uso."
+    "footer": "<brand>VERALA</brand> <version>v0.3.0</version> · Solo datos sintéticos · Se requiere validación clínica antes de su uso."
   },
   "login": {
     "defaultDisplayName": "Clínico de prototipo",
@@ -424,7 +424,7 @@
     },
     "about": {
       "eyebrow": "Acerca de <brand>VERALA</brand>",
-      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "title": "<brand>VERALA</brand> <version>V0.3.0</version>",
       "paragraph1": "<strongTag>Prototipo funcional de investigación.</strongTag> El contenido clínico está pendiente de validación según corresponda.",
       "paragraph2": "<brand>VERALA</brand> combina <emTag>VERITAS</emTag>, palabra latina para verdad, con «LA», derivada del apellido del autor principal, Boulahia. Como acrónimo técnico en inglés, representa Verification, Evidence, Reasoning, Adaptive, Local y Action.",
       "verLabel": "V · E · R",

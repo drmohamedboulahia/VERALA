@@ -9,7 +9,7 @@ import { SYNDROME_META } from "@/lib/rules";
 const heroImage = "/hero.jpg";
 const resilienceImage = "/resilience.jpg";
 const provenanceImage = "/provenance.jpg";
-const PROTOTYPE_VERSION = "v0.1.0";
+const PROTOTYPE_VERSION = "v0.3.0";
 
 export default function Landing() {
   const { t } = useTranslation(["ui", "rules"]);

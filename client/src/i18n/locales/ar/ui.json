@@ -93,7 +93,7 @@
     "provenanceTitle": "لا تُخفى القواعد المؤرّخة بإصداراتها خلف النتيجة.",
     "provenanceBody": "تعرض واجهة التوصية إصدار القاعدة ومصدرها وتاريخ سريانها وحدود المحتوى الاصطناعي بجانب ملخص التقييم. ويمكن استبدال هذه القواعد المؤقتة مستقبلاً بقواعد معتمدة دون تغيير محرك القرار المحلي.",
     "provenanceImageAlt": "مواد ووثائق بحثية متراكبة تمثل سجلًا بحثيًا",
-    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · بيانات اصطناعية فقط · يلزم التحقق السريري قبل الاستخدام."
+    "footer": "<brand>VERALA</brand> <version>v0.3.0</version> · بيانات اصطناعية فقط · يلزم التحقق السريري قبل الاستخدام."
   },
   "login": {
     "defaultDisplayName": "ممارس سريري (نموذج أولي)",
@@ -440,7 +440,7 @@
     },
     "about": {
       "eyebrow": "حول <brand>VERALA</brand>",
-      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "title": "<brand>VERALA</brand> <version>V0.3.0</version>",
       "paragraph1": "<strongTag>نموذج بحثي أولي عملي.</strongTag> المحتوى السريري بانتظار التحقق السريري حيثما يلزم.",
       "paragraph2": "تجمع تسمية <brand>VERALA</brand> بين الكلمة اللاتينية <emTag>VERITAS</emTag> التي تعني الحقيقة، والمقطع «LA» المشتق من لقب المؤلف الرئيسي Boulahia. وتمثل كاختصار تقني إنجليزي الكلمات: Verification وEvidence وReasoning وAdaptive وLocal وAction.",
       "verLabel": "V · E · R",

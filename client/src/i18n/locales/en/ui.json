@@ -93,7 +93,7 @@
     "provenanceTitle": "Versioned rules are not hidden behind the result.",
     "provenanceBody": "The recommendation surface places the rule version, source, effective date, and synthetic-content boundary alongside the assessment summary. Future validated rules can replace these placeholders without changing the local decision engine.",
     "provenanceImageAlt": "Abstract layered research ledger materials",
-    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · Synthetic data only · Clinical validation required before use."
+    "footer": "<brand>VERALA</brand> <version>v0.3.0</version> · Synthetic data only · Clinical validation required before use."
   },
   "login": {
     "defaultDisplayName": "Prototype Clinician",
@@ -424,7 +424,7 @@
     },
     "about": {
       "eyebrow": "About <brand>VERALA</brand>",
-      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "title": "<brand>VERALA</brand> <version>V0.3.0</version>",
       "paragraph1": "<strongTag>Functional research prototype.</strongTag> Clinical content is pending validation where applicable.",
       "paragraph2": "<brand>VERALA</brand> combines <emTag>VERITAS</emTag>, the Latin word for truth, with “LA,” derived from the lead author’s surname, Boulahia. As a technical acronym, it represents Verification, Evidence, Reasoning, Adaptive, Local, and Action.",
       "verLabel": "V · E · R",
