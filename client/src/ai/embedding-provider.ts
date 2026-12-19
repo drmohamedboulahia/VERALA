@@ -1,6 +1,7 @@
 /** Optional local Ollama embedding adapter using Matryoshka (MRL) 256d truncation and L2 normalization. */
 import {
   DEFAULT_EMBEDDING_MODEL,
+  DEFAULT_LLM_MODEL,
   DEFAULT_OLLAMA_BASE_URL,
   LOCAL_AI_CONFIG_STORAGE_KEY,
   TARGET_EMBEDDING_DIMENSIONS,
@@ -67,6 +68,7 @@ export function loadLocalAiConfig(): LocalAiConfig {
   const fallback: LocalAiConfig = {
     baseUrl: DEFAULT_OLLAMA_BASE_URL,
     model: DEFAULT_EMBEDDING_MODEL,
+    llmModel: DEFAULT_LLM_MODEL,
   };
   if (typeof window === "undefined" || !window.localStorage) {
     return fallback;
@@ -81,6 +83,10 @@ export function loadLocalAiConfig(): LocalAiConfig {
         typeof parsed.model === "string" && parsed.model.trim().length > 0
           ? parsed.model.trim()
           : DEFAULT_EMBEDDING_MODEL,
+      llmModel:
+        typeof parsed.llmModel === "string" && parsed.llmModel.trim().length > 0
+          ? parsed.llmModel.trim()
+          : DEFAULT_LLM_MODEL,
       lastConnectedBaseUrl:
         typeof parsed.lastConnectedBaseUrl === "string" && parsed.lastConnectedBaseUrl.trim().length > 0
           ? normalizeBaseUrl(parsed.lastConnectedBaseUrl)
@@ -99,6 +105,10 @@ export function saveLocalAiConfig(partial: Partial<LocalAiConfig>): LocalAiConfi
       typeof partial.model === "string" && partial.model.trim().length > 0
         ? partial.model.trim()
         : current.model,
+    llmModel:
+      typeof partial.llmModel === "string" && partial.llmModel.trim().length > 0
+        ? partial.llmModel.trim()
+        : current.llmModel ?? DEFAULT_LLM_MODEL,
     lastConnectedBaseUrl:
       partial.lastConnectedBaseUrl !== undefined
         ? partial.lastConnectedBaseUrl
@@ -129,7 +139,7 @@ export function shouldAutoCheckLocalOllama(config: LocalAiConfig = loadLocalAiCo
   return Boolean(config.lastConnectedBaseUrl && config.lastConnectedBaseUrl === normalizeBaseUrl(config.baseUrl));
 }
 
-function modelMatches(candidate: string, expected: string): boolean {
+export function ollamaModelMatches(candidate: string, expected: string): boolean {
   const normCandidate = candidate.trim().toLowerCase();
   const normExpected = expected.trim().toLowerCase();
   if (!normCandidate || !normExpected) return false;
@@ -143,6 +153,90 @@ function createTimeoutController(timeoutMs: number) {
     signal: controller.signal,
     cleanup: () => clearTimeout(timer),
   };
+}
+
+export interface OllamaTagsFetchResult {
+  reachable: boolean;
+  baseUrl: string;
+  installedModels: string[];
+  reason?: string;
+  checkedAt: string;
+}
+
+/**
+ * Fetches `/api/tags` once and returns normalized installed model names.
+ * Fails silently with zero console errors when Ollama is absent or blocked.
+ */
+export async function fetchOllamaTags(options: {
+  baseUrl?: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+} = {}): Promise<OllamaTagsFetchResult> {
+  const baseUrl = normalizeBaseUrl(options.baseUrl ?? loadLocalAiConfig().baseUrl);
+  const timeoutMs = options.timeoutMs ?? 2500;
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const checkedAt = new Date().toISOString();
+
+  if (typeof fetchImpl !== "function") {
+    return {
+      reachable: false,
+      baseUrl,
+      installedModels: [],
+      reason: "fetch-unavailable",
+      checkedAt,
+    };
+  }
+
+  const { signal, cleanup } = createTimeoutController(timeoutMs);
+  try {
+    const response = await fetchImpl(`${baseUrl}/api/tags`, {
+      method: "GET",
+      signal,
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) {
+      return {
+        reachable: false,
+        baseUrl,
+        installedModels: [],
+        reason: `http-${response.status}`,
+        checkedAt,
+      };
+    }
+
+    const payload = (await response.json()) as {
+      models?: Array<{ name?: string; model?: string }>;
+    };
+    const entries = Array.isArray(payload?.models) ? payload.models : [];
+    const names = new Set<string>();
+    for (const entry of entries) {
+      if (typeof entry?.name === "string" && entry.name.trim()) {
+        names.add(entry.name.trim());
+      }
+      if (typeof entry?.model === "string" && entry.model.trim()) {
+        names.add(entry.model.trim());
+      }
+    }
+
+    return {
+      reachable: true,
+      baseUrl,
+      installedModels: Array.from(names),
+      checkedAt,
+    };
+  } catch {
+    // Fail silently with zero console errors when Ollama is absent or blocked.
+    return {
+      reachable: false,
+      baseUrl,
+      installedModels: [],
+      reason: "unreachable",
+      checkedAt,
+    };
+  } finally {
+    cleanup();
+  }
 }
 
 export class OllamaBiomedEmbeddingProvider implements EmbeddingProvider {
@@ -165,72 +259,36 @@ export class OllamaBiomedEmbeddingProvider implements EmbeddingProvider {
   }
 
   async healthCheck(): Promise<EmbeddingHealthStatus> {
-    const checkedAt = new Date().toISOString();
-    if (typeof this.fetchImpl !== "function") {
+    const tags = await fetchOllamaTags({
+      baseUrl: this.baseUrl,
+      timeoutMs: this.timeoutMs,
+      fetchImpl: this.fetchImpl,
+    });
+
+    if (!tags.reachable) {
       return {
         available: false,
         providerId: this.id,
         model: this.model,
-        baseUrl: this.baseUrl,
-        reason: "fetch-unavailable",
-        checkedAt,
+        baseUrl: tags.baseUrl,
+        reason: tags.reason,
+        checkedAt: tags.checkedAt,
       };
     }
 
-    const { signal, cleanup } = createTimeoutController(this.timeoutMs);
-    try {
-      const response = await this.fetchImpl(`${this.baseUrl}/api/tags`, {
-        method: "GET",
-        signal,
-        headers: { Accept: "application/json" },
-      });
-
-      if (!response.ok) {
-        return {
-          available: false,
-          providerId: this.id,
-          model: this.model,
-          baseUrl: this.baseUrl,
-          reason: `http-${response.status}`,
-          checkedAt,
-        };
-      }
-
-      const payload = (await response.json()) as {
-        models?: Array<{ name?: string; model?: string }>;
-      };
-      const models = Array.isArray(payload?.models) ? payload.models : [];
-      const found = models.some(
-        (entry) =>
-          (typeof entry?.name === "string" && modelMatches(entry.name, this.model)) ||
-          (typeof entry?.model === "string" && modelMatches(entry.model, this.model))
-      );
-
-      if (found) {
-        saveLocalAiConfig({ lastConnectedBaseUrl: this.baseUrl });
-      }
-
-      return {
-        available: found,
-        providerId: this.id,
-        model: this.model,
-        baseUrl: this.baseUrl,
-        reason: found ? undefined : "model-not-installed",
-        checkedAt,
-      };
-    } catch {
-      // Fail silently with zero console errors when Ollama is absent or blocked.
-      return {
-        available: false,
-        providerId: this.id,
-        model: this.model,
-        baseUrl: this.baseUrl,
-        reason: "unreachable",
-        checkedAt,
-      };
-    } finally {
-      cleanup();
+    const found = tags.installedModels.some((entry) => ollamaModelMatches(entry, this.model));
+    if (found) {
+      saveLocalAiConfig({ lastConnectedBaseUrl: tags.baseUrl });
     }
+
+    return {
+      available: found,
+      providerId: this.id,
+      model: this.model,
+      baseUrl: tags.baseUrl,
+      reason: found ? undefined : "model-not-installed",
+      checkedAt: tags.checkedAt,
+    };
   }
 
   async embed(text: string): Promise<Float32Array> {

@@ -15,7 +15,14 @@ import {
   indexGuidelinesWithProvider,
   seedSampleGuidelines,
 } from "@/ai/guideline-store";
-import { DEFAULT_EMBEDDING_MODEL, DEFAULT_OLLAMA_BASE_URL, type GuidelineIndexMeta } from "@/ai/types";
+import { inspectOllamaModels } from "@/ai/llm-provider";
+import {
+  DEFAULT_EMBEDDING_MODEL,
+  DEFAULT_LLM_MODEL,
+  DEFAULT_OLLAMA_BASE_URL,
+  type GuidelineIndexMeta,
+  type OllamaModelsStatus,
+} from "@/ai/types";
 import { AppShell } from "@/components/AppShell";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { StatusPill } from "@/components/StatusPill";
@@ -40,8 +47,7 @@ export default function Settings() {
   const { clinician, preferences, setSimulatedOffline } = useAppState();
   const [rules, setRules] = useState<ClinicalRule[]>([]);
   const [aiEndpoint, setAiEndpoint] = useState<string>(() => loadLocalAiConfig().baseUrl);
-  const [aiConnected, setAiConnected] = useState(false);
-  const [aiReason, setAiReason] = useState<string | undefined>(undefined);
+  const [modelsStatus, setModelsStatus] = useState<OllamaModelsStatus | null>(null);
   const [isCheckingAi, setIsCheckingAi] = useState(false);
   const [isIndexing, setIsIndexing] = useState(false);
   const [indexMeta, setIndexMeta] = useState<GuidelineIndexMeta>({
@@ -60,34 +66,55 @@ export default function Settings() {
 
     const config = loadLocalAiConfig();
     if (shouldAutoCheckLocalOllama(config)) {
-      const provider = new OllamaBiomedEmbeddingProvider({
+      inspectOllamaModels({
         baseUrl: config.baseUrl,
-        model: config.model,
-      });
-      provider.healthCheck().then((status) => {
-        setAiConnected(status.available);
-        setAiReason(status.reason);
-      });
+        embeddingModel: config.model,
+        llmModel: config.llmModel ?? DEFAULT_LLM_MODEL,
+      }).then(setModelsStatus);
     }
   }, []);
 
   async function handleTestConnection() {
     const normalized = normalizeBaseUrl(aiEndpoint);
     setAiEndpoint(normalized);
-    saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+    saveLocalAiConfig({
+      baseUrl: normalized,
+      model: DEFAULT_EMBEDDING_MODEL,
+      llmModel: DEFAULT_LLM_MODEL,
+    });
     setIsCheckingAi(true);
     try {
-      const provider = new OllamaBiomedEmbeddingProvider({
+      const status = await inspectOllamaModels({
         baseUrl: normalized,
-        model: DEFAULT_EMBEDDING_MODEL,
+        embeddingModel: DEFAULT_EMBEDDING_MODEL,
+        llmModel: DEFAULT_LLM_MODEL,
       });
-      const status = await provider.healthCheck();
-      setAiConnected(status.available);
-      setAiReason(status.reason);
-      if (status.available) {
+      setModelsStatus(status);
+      if (status.embedding.available && status.llm.available) {
         toast.success(
-          t("ui:settings.localAi.toasts.connected", { model: DEFAULT_EMBEDDING_MODEL })
+          t("ui:settings.localAi.toasts.connected", {
+            model: `${DEFAULT_EMBEDDING_MODEL}, ${DEFAULT_LLM_MODEL}`,
+          })
         );
+      } else if (status.reachable) {
+        const ready = [
+          status.embedding.available ? DEFAULT_EMBEDDING_MODEL : null,
+          status.llm.available ? DEFAULT_LLM_MODEL : null,
+        ].filter(Boolean);
+        const missing = [
+          !status.embedding.available ? DEFAULT_EMBEDDING_MODEL : null,
+          !status.llm.available ? DEFAULT_LLM_MODEL : null,
+        ].filter(Boolean);
+        if (ready.length > 0) {
+          toast.info(
+            t("ui:settings.localAi.toasts.connectedPartial", {
+              ready: ready.join(", "),
+              missing: missing.join(", "),
+            })
+          );
+        } else {
+          toast.info(t("ui:settings.localAi.toasts.fallback"));
+        }
       } else {
         toast.info(t("ui:settings.localAi.toasts.fallback"));
       }
@@ -99,22 +126,29 @@ export default function Settings() {
   async function handleIndexLibrary() {
     const normalized = normalizeBaseUrl(aiEndpoint);
     setAiEndpoint(normalized);
-    saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+    saveLocalAiConfig({
+      baseUrl: normalized,
+      model: DEFAULT_EMBEDDING_MODEL,
+      llmModel: DEFAULT_LLM_MODEL,
+    });
     setIsIndexing(true);
     try {
-      const provider = new OllamaBiomedEmbeddingProvider({
+      const status = await inspectOllamaModels({
         baseUrl: normalized,
-        model: DEFAULT_EMBEDDING_MODEL,
+        embeddingModel: DEFAULT_EMBEDDING_MODEL,
+        llmModel: DEFAULT_LLM_MODEL,
       });
-      const status = await provider.healthCheck();
-      setAiConnected(status.available);
-      setAiReason(status.reason);
-      if (!status.available) {
+      setModelsStatus(status);
+      if (!status.embedding.available) {
         const meta = await seedSampleGuidelines();
         setIndexMeta(meta);
         toast.info(t("ui:settings.localAi.toasts.seededLexical", { count: meta.totalChunks }));
         return;
       }
+      const provider = new OllamaBiomedEmbeddingProvider({
+        baseUrl: normalized,
+        model: DEFAULT_EMBEDDING_MODEL,
+      });
       const meta = await indexGuidelinesWithProvider(provider);
       setIndexMeta(meta);
       toast.success(
@@ -133,6 +167,21 @@ export default function Settings() {
     } finally {
       setIsIndexing(false);
     }
+  }
+
+  const missingModels = modelsStatus?.reachable
+    ? [
+        !modelsStatus.embedding.available ? DEFAULT_EMBEDDING_MODEL : null,
+        !modelsStatus.llm.available ? DEFAULT_LLM_MODEL : null,
+      ].filter((value): value is string => value !== null)
+    : [];
+
+  function modelBadgeLabel(available: boolean | undefined) {
+    if (!modelsStatus) return t("ui:settings.localAi.modelNotChecked");
+    if (!modelsStatus.reachable) return t("ui:settings.localAi.modelUnavailable");
+    return available
+      ? t("ui:settings.localAi.modelReady")
+      : t("ui:settings.localAi.modelMissing");
   }
 
   return (
@@ -203,20 +252,39 @@ export default function Settings() {
           <div className="min-w-0">
             <h2 id="local-ai-title">{t("ui:settings.localAi.title")}</h2>
             <p>{t("ui:settings.localAi.body")}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <StatusPill tone={aiConnected ? "online" : "placeholder"}>
-                {aiConnected ? (
-                  <Trans
-                    ns="ui"
-                    i18nKey="settings.localAi.statusConnected"
-                    values={{ model: DEFAULT_EMBEDDING_MODEL }}
-                    components={{ model: <span dir="ltr" className="inline-block font-mono" /> }}
-                  />
-                ) : (
-                  t("ui:settings.localAi.statusFallback")
-                )}
-              </StatusPill>
-              <span className="text-xs text-[#59616A]">
+            <div className="mt-3 space-y-2">
+              <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-[#59616A]">
+                {t("ui:settings.localAi.modelsHeading")}
+              </p>
+              <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+                <li className="flex min-w-0 flex-col gap-1.5 border border-[#D8D8D1] bg-[#F7F5EF]/60 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span dir="ltr" className="font-mono text-xs font-semibold text-[#263A5B] break-all">
+                      {DEFAULT_EMBEDDING_MODEL}
+                    </span>
+                    <StatusPill tone={modelsStatus?.embedding.available ? "online" : "placeholder"}>
+                      {modelBadgeLabel(modelsStatus?.embedding.available)}
+                    </StatusPill>
+                  </div>
+                  <span className="text-[11px] text-[#59616A]">
+                    {t("ui:settings.localAi.embeddingRole")}
+                  </span>
+                </li>
+                <li className="flex min-w-0 flex-col gap-1.5 border border-[#D8D8D1] bg-[#F7F5EF]/60 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span dir="ltr" className="font-mono text-xs font-semibold text-[#263A5B] break-all">
+                      {DEFAULT_LLM_MODEL}
+                    </span>
+                    <StatusPill tone={modelsStatus?.llm.available ? "online" : "placeholder"}>
+                      {modelBadgeLabel(modelsStatus?.llm.available)}
+                    </StatusPill>
+                  </div>
+                  <span className="text-[11px] text-[#59616A]">
+                    {t("ui:settings.localAi.llmRole")}
+                  </span>
+                </li>
+              </ul>
+              <p className="m-0 text-xs text-[#59616A]">
                 {indexMeta.vectorizedChunks > 0
                   ? t("ui:settings.localAi.indexSummarySemantic", {
                       count: indexMeta.vectorizedChunks,
@@ -226,16 +294,18 @@ export default function Settings() {
                   : t("ui:settings.localAi.indexSummaryLexical", {
                       count: indexMeta.totalChunks,
                     })}
-              </span>
+              </p>
             </div>
-            {!aiConnected && aiReason === "model-not-installed" && (
+            {missingModels.length > 0 && (
               <p className="mt-2 mb-0 text-xs text-[#9B7218]">
                 <Trans
                   ns="ui"
-                  i18nKey="settings.localAi.modelMissingHint"
-                  values={{ model: DEFAULT_EMBEDDING_MODEL }}
-                  components={{ model: <span dir="ltr" className="inline-block font-mono" /> }}
-                />
+                  i18nKey="settings.localAi.modelMissingHintList"
+                  components={{ path: <span dir="ltr" className="inline-block font-mono" /> }}
+                />{" "}
+                <span dir="ltr" className="inline-block font-mono">
+                  {missingModels.join(", ")}
+                </span>
               </p>
             )}
           </div>
@@ -253,7 +323,11 @@ export default function Settings() {
                 onBlur={() => {
                   const normalized = normalizeBaseUrl(aiEndpoint);
                   setAiEndpoint(normalized);
-                  saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+                  saveLocalAiConfig({
+                    baseUrl: normalized,
+                    model: DEFAULT_EMBEDDING_MODEL,
+                    llmModel: DEFAULT_LLM_MODEL,
+                  });
                 }}
                 className="min-h-[44px] w-full text-start"
               />

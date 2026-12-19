@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useRoute } from "wouter";
 import { AppShell } from "@/components/AppShell";
+import { LocalAssistantPanel } from "@/components/LocalAssistantPanel";
 import { StatusPill } from "@/components/StatusPill";
 import { getConsultation } from "@/lib/local-db";
 import { SYNDROME_META } from "@/lib/rules";
@@ -249,6 +250,7 @@ export default function Recommendation() {
           </div>
         </aside>
       </div>
+      <LocalAssistantPanel record={record} />
     </AppShell>
   );
 }
