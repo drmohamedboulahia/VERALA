@@ -1,0 +1,326 @@
+{
+  "languageSwitcher": {
+    "label": "اللغة",
+    "ariaLabel": "اختيار لغة الواجهة",
+    "options": {
+      "en": "EN",
+      "fr": "FR",
+      "es": "ES",
+      "ar": "العربية"
+    },
+    "names": {
+      "en": "English",
+      "fr": "Français",
+      "es": "Español",
+      "ar": "العربية"
+    }
+  },
+  "common": {
+    "brand": "VERALA",
+    "brandTagline": "دعم سريري مرن محليًا",
+    "brandHomeAria": "الصفحة الرئيسية لمنصة VERALA",
+    "prototypeBadge": "نموذج أولي <version>{{version}}</version>",
+    "rulesetBadge": "مجموعة القواعد <version>{{version}}</version>",
+    "localLedgerTag": "السجل المحلي",
+    "back": "رجوع",
+    "continue": "متابعة",
+    "openCaseAria": "فتح الحالة {{caseCode}}"
+  },
+  "nav": {
+    "ariaLabel": "مساحة العمل السريرية",
+    "dashboard": "لوحة التحكم",
+    "consultation": "استشارة جديدة",
+    "history": "سجل الاستشارات",
+    "offline": "حالة العمل دون اتصال",
+    "settings": "الإعدادات",
+    "short": {
+      "dashboard": "الرئيسية",
+      "consultation": "جديد",
+      "history": "السجل",
+      "offline": "الاتصال",
+      "settings": "الإعدادات"
+    }
+  },
+  "appShell": {
+    "defaultClinicianName": "ممارس سريري (نموذج أولي)",
+    "defaultClinicianFacility": "مساحة عمل محلية فقط",
+    "workingLocally": "العمل محليًا",
+    "networkAvailable": "الشبكة متاحة",
+    "coreEngineLocal": "المحرك الأساسي يعمل محليًا",
+    "noNetworkDetected": "لم يتم رصد اتصال بالشبكة",
+    "provenanceAria": "حالة قواعد النموذج الأولي والتخزين",
+    "provenanceSynthetic": "محتوى اصطناعي · يتطلب تحققًا سريريًا",
+    "localOnlySession": "جلسة محلية فقط",
+    "localEngineActive": "المحرك المحلي نشط"
+  },
+  "workflowLedger": {
+    "ariaLabel": "تقدم الاستشارة",
+    "mobileCounter": "الخطوة {{current}} من {{total}}",
+    "steps": {
+      "context": "سياق المريض",
+      "syndrome": "المتلازمة",
+      "assessment": "التقييم",
+      "safety": "مراجعة السلامة"
+    }
+  },
+  "landing": {
+    "signIn": "دخول الممارس السريري",
+    "eyebrow": "دعم القرار السريري دون اتصال أولًا",
+    "heroTitleLine1": "وثّق التقييم.",
+    "heroTitleLine2": "واجعل مسار القرار واضحًا.",
+    "heroLede": "<brand>VERALA</brand> نموذج أولي عملي لفرق الرعاية الأولية العاملة في بيئات ذات اتصال غير مستقر. يسجّل الاستشارات الاصطناعية محليًا ويحافظ على قابلية تتبع كل قاعدة مؤقتة.",
+    "openWorkspace": "فتح مساحة عمل الممارس",
+    "reviewScope": "مراجعة نطاق النموذج الأولي",
+    "heroImageAlt": "ممارس سريري يستخدم جهازًا لوحيًا واستمارة تقييم ورقية",
+    "heroCardMark": "محرك محلي",
+    "heroCardTitleLine1": "تبقى القواعد متاحة",
+    "heroCardTitleLine2": "عند انقطاع الاتصال.",
+    "heroCardSub": "تخزين النموذج الأولي مدعوم بـ <db>IndexedDB</db>",
+    "capabilitiesAria": "قدرات النموذج الأولي",
+    "proofs": {
+      "localTitle": "يعمل محليًا",
+      "localBody": "يُخزَّن منطق المسارات الأساسية والسجلات الاصطناعية داخل المتصفح.",
+      "traceableTitle": "قواعد قابلة للتتبع",
+      "traceableBody": "يعرض كل مخرج مصدره وتاريخه وإصداره.",
+      "reviewTitle": "مصمم للمراجعة",
+      "reviewBody": "المحتوى السريري موسوم بوضوح بأنه بانتظار اعتماد الحوكمة السريرية."
+    },
+    "scopeEyebrow": "أول واجهة عملية",
+    "scopeTitle": "ثلاثة مسارات. سجل محلي واحد.",
+    "scopeBody": "يغطي النموذج الأولي مسارات تقييم اصطناعية لعدوى الجهاز التنفسي الحادة، ومرض الإسهال الحاد، والأعراض البولية. ويتجنب عمدًا التفاصيل العلاجية إلى حين تحقق حوكمة مؤهلة من المحتوى السريري.",
+    "scopeImageAlt": "رسم توضيحي ميداني لجهاز لوحي سريري يعمل دون اتصال",
+    "provenanceEyebrow": "المصدر جزء من الواجهة",
+    "provenanceTitle": "لا تُخفى القواعد المؤرّخة بإصداراتها خلف النتيجة.",
+    "provenanceBody": "تعرض واجهة التوصية إصدار القاعدة ومصدرها وتاريخ سريانها وحدود المحتوى الاصطناعي بجانب ملخص التقييم. ويمكن استبدال هذه القواعد المؤقتة مستقبلاً بقواعد معتمدة دون تغيير محرك القرار المحلي.",
+    "provenanceImageAlt": "مواد ووثائق بحثية متراكبة تمثل سجلًا بحثيًا",
+    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · بيانات اصطناعية فقط · يلزم التحقق السريري قبل الاستخدام."
+  },
+  "login": {
+    "defaultDisplayName": "ممارس سريري (نموذج أولي)",
+    "defaultFacility": "موقع عرض الرعاية الأولية",
+    "defaultRole": "طبيب رعاية أولية",
+    "asideEyebrow": "الوصول إلى مساحة العمل المحلية",
+    "asideTitleLine1": "ابدأ بالأداة،",
+    "asideTitleLine2": "لا بالشبكة.",
+    "asideBody": "ينشئ هذا النموذج الأولي ملف ممارس محليًا فقط. ولا يتصل بـ <firebase>Firebase</firebase> أو بأي خدمة هوية سحابية.",
+    "featureOffline": "يستمر في العمل دون اتصال",
+    "featureSynthetic": "بيانات اصطناعية فقط",
+    "formEyebrow": "ملف الممارس السريري",
+    "formTitle": "الدخول إلى مساحة العمل المحلية",
+    "formIntro": "استخدم ملفًا اصطناعيًا لهذا العرض التوضيحي. لا يتم إرسال أي بيانات اعتماد أو التحقق منها.",
+    "displayNameLabel": "الاسم المعروض",
+    "facilityLabel": "اسم المنشأة",
+    "roleLabel": "الدور المهني",
+    "submit": "المتابعة إلى لوحة التحكم",
+    "footnote": "تُعزل المصادقة المستقبلية عمدًا خلف واجهة تكامل مخططة مع <firebase>Firebase</firebase>."
+  },
+  "dashboard": {
+    "eyebrow": "مساحة العمل السريرية",
+    "title": "مراجعة عبء العمل السريري المحلي",
+    "intro": "ابدأ استشارة اصطناعية، أو راجع السجلات المخزنة على هذا الجهاز، أو تفحص سجل القواعد المحلي.",
+    "newConsultation": "استشارة جديدة",
+    "snapshotAria": "ملخص مساحة العمل المحلية",
+    "metrics": {
+      "localRecordsLabel": "السجلات المحلية",
+      "localRecordsSub": "استشارات اصطناعية",
+      "escalationFlagsLabel": "علامات التصعيد",
+      "escalationFlagsSub": "موسومة في حالات الاختبار المخزنة",
+      "engineStateLabel": "حالة المحرك",
+      "engineStateLocalOnly": "محلي فقط",
+      "engineStateLocalNetwork": "محلي + شبكة",
+      "engineStateSub": "تقييم القواعد لا يحتاج إلى شبكة إطلاقًا"
+    },
+    "primaryAction": {
+      "eyebrow": "مسار الاستشارة",
+      "title": "ابدأ تقييمًا موثّقًا.",
+      "body": "أدخل رمز حالة اصطناعية، واختر أحد المسارات الثلاثة، وسجّل الإجابات المنظمة، ثم راجع نتيجة مؤقتة قابلة للتدقيق.",
+      "cta": "بدء الاستشارة"
+    },
+    "pathwaysPanel": {
+      "eyebrow": "المسارات المتاحة",
+      "badge": "قاعدة مؤقتة"
+    },
+    "recentPanel": {
+      "eyebrow": "أحدث السجلات المحلية",
+      "empty": "لا توجد استشارات مخزنة محليًا بعد.",
+      "viewHistory": "عرض السجل"
+    }
+  },
+  "consultation": {
+    "eyebrow": "استشارة جديدة",
+    "title": "توثيق تقييم اصطناعي",
+    "defaultClinicianLabel": "ممارس سريري (نموذج أولي)",
+    "defaultFacility": "موقع عرض الرعاية الأولية",
+    "errors": {
+      "missingCaseCode": "أدخل رمز حالة اصطناعية قبل المتابعة.",
+      "missingSyndrome": "اختر مسارًا واحدًا للمتابعة.",
+      "missingAnswers": "سجّل جميع إجابات التقييم الاصطناعي قبل المتابعة."
+    },
+    "savedToast": "تم حفظ الاستشارة الاصطناعية على هذا الجهاز.",
+    "step1": {
+      "eyebrow": "الخطوة 01 · سياق المريض",
+      "title": "سجّل الحد الأدنى من السياق الاصطناعي فقط.",
+      "lede": "يتجنب النموذج الأولي عمدًا أسماء المرضى وتواريخ الميلاد وبيانات الاتصال وأي معرّفات شخصية مباشرة.",
+      "caseCodeLabel": "رمز الحالة الاصطناعية",
+      "ageBandLabel": "الفئة العمرية",
+      "clinicalSettingLabel": "بيئة الرعاية السريرية"
+    },
+    "step2": {
+      "eyebrow": "الخطوة 02 · اختيار المتلازمة",
+      "title": "اختر المسار الرئيسي.",
+      "lede": "تقتصر نسخة <brand>VERALA</brand> <version>v0.1.0</version> على ثلاثة مسارات اصطناعية فقط."
+    },
+    "step3": {
+      "eyebrow": "الخطوة 03 · التقييم المنظم",
+      "lede": "سجّل الإجابات الاصطناعية. وتُعرض بنود علامات الخطر بعد ذلك ضمن مراجعة سلامة صريحة.",
+      "escalationScreenLabel": "فحص اصطناعي لعلامات الخطر",
+      "assessmentItemLabel": "بند التقييم"
+    },
+    "step4": {
+      "eyebrow": "الخطوة 04 · مراجعة السلامة",
+      "title": "تأكيد مؤشرات السلامة الاصطناعية المسجلة.",
+      "flagsRecorded_zero": "لم تُسجَّل علامات خطر اصطناعية ({{count}})",
+      "flagsRecorded_one": "تم تسجيل علامة خطر اصطناعية واحدة ({{count}})",
+      "flagsRecorded_two": "تم تسجيل علامتَي خطر اصطناعيتين ({{count}})",
+      "flagsRecorded_few": "تم تسجيل {{count}} علامات خطر اصطناعية",
+      "flagsRecorded_many": "تم تسجيل {{count}} علامة خطر اصطناعية",
+      "flagsRecorded_other": "تم تسجيل {{count}} علامة خطر اصطناعية",
+      "noFlagsTitle": "لم تُسجَّل أي علامات خطر اصطناعية",
+      "reviewPathway": "المسار",
+      "reviewRuleVersion": "إصدار القاعدة",
+      "reviewContentStatus": "حالة المحتوى"
+    },
+    "saveAndReview": "حفظ ومراجعة النتيجة"
+  },
+  "history": {
+    "eyebrow": "السجل المحلي",
+    "title": "سجل الاستشارات",
+    "intro": "لا تُعرض أدناه إلا السجلات الاصطناعية غير المعرِّفة بالهوية والمحفوظة على هذا الجهاز.",
+    "startConsultation": "بدء استشارة",
+    "export": {
+      "groupAria": "تصدير السجل الاصطناعي المحلي",
+      "json": "تصدير JSON",
+      "csv": "تصدير CSV",
+      "successJson": "تم تصدير {{count}} سجل اصطناعي بصيغة JSON.",
+      "successCsv": "تم تصدير {{count}} سجل اصطناعي بصيغة CSV."
+    },
+    "columns": {
+      "case": "الحالة",
+      "pathway": "المسار",
+      "recorded": "تاريخ التسجيل",
+      "ruleVersion": "إصدار القاعدة",
+      "state": "الحالة",
+      "open": "فتح"
+    },
+    "empty": {
+      "title": "لا توجد سجلات محلية بعد.",
+      "body": "أكمل استشارة اصطناعية لإنشاء أول قيد في السجل المحلي."
+    }
+  },
+  "recommendation": {
+    "loadingEyebrow": "التوصية",
+    "loadingTitle": "جارٍ تحميل السجل المحلي",
+    "loadingBody": "جارٍ فتح الاستشارة الاصطناعية المخزنة محليًا…",
+    "notFoundEyebrow": "التوصية",
+    "notFoundTitle": "السجل غير موجود",
+    "notFoundBody": "هذه الاستشارة غير متاحة على هذا الجهاز.",
+    "returnToHistory": "العودة إلى السجل",
+    "eyebrow": "سجل التوصية",
+    "title": "حالة اصطناعية <code>{{caseCode}}</code>",
+    "backToHistory": "سجل الاستشارات",
+    "sections": {
+      "assessmentSummary": "ملخص التقييم السريري",
+      "redFlags": "علامات الخطر",
+      "management": "التدبير المقترح",
+      "antibiotic": "توصية المضادات الحيوية",
+      "dose": "الجرعة",
+      "duration": "المدة",
+      "referral": "الإحالة / المراجعة السريرية"
+    },
+    "createdBy": "سجل اصطناعي أُنشئ في {{date}} بواسطة {{clinician}}."
+  },
+  "offline": {
+    "eyebrow": "الجاهزية دون اتصال",
+    "title": "حالة القدرات المحلية",
+    "heroStatusOffline": "وضع العمل دون اتصال نشط",
+    "heroStatusOnline": "الشبكة متاحة حاليًا",
+    "heroTitle": "محرك القرار مخزّن ضمن مساحة العمل.",
+    "heroBody": "بعد تحميل هذا التطبيق، لا تعتمد مجموعة قواعده المحلية أو الاستشارات الاصطناعية أو التفضيلات أو توليد التوصيات على اتصال بالشبكة.",
+    "cards": {
+      "indexedDbTitle": "سجل <db>IndexedDB</db>",
+      "indexedDbBody": "تُحفظ القواعد السريرية والاستشارات والتفضيلات وحالة المزامنة محليًا.",
+      "indexedDbNeedsSupport": "يتطلب دعم المتصفح",
+      "indexedDbAvailable": "متاح",
+      "localEngineTitle": "محرك القواعد المحلي",
+      "localEngineBody": "تُقيَّم القواعد المؤقتة المنظمة داخل المتصفح دون طلب سحابي.",
+      "localEngineAvailable": "متاح",
+      "connectivityTitle": "إشارة الاتصال",
+      "connectivityBodyOnline": "يُبلغ المتصفح عن توفر اتصال بالشبكة، لكن سير العمل الأساسي يبقى محليًا.",
+      "connectivityBodyOffline": "يُبلغ المتصفح عن عدم توفر اتصال بالشبكة؛ وتبقى مسارات العمل المحلية متاحة.",
+      "connectivityDetected": "تم رصد شبكة",
+      "connectivityWorkingOffline": "العمل دون اتصال"
+    },
+    "simulation": {
+      "eyebrow": "أداة عرض توضيحي",
+      "title": "محاكاة جلسة دون اتصال",
+      "body": "لا يعطّل هذا الخيار اتصال متصفحك، بل يغيّر الحالة الظاهرة للنموذج الأولي لاستعراض واجهة العمل دون اتصال أولًا.",
+      "on": "المحاكاة مفعّلة",
+      "off": "المحاكاة متوقفة"
+    }
+  },
+  "settings": {
+    "eyebrow": "إعدادات مساحة العمل",
+    "title": "الإعدادات وسجل القواعد",
+    "profile": {
+      "eyebrow": "ملف الممارس المحلي",
+      "defaultName": "ممارس سريري (نموذج أولي)",
+      "roleLabel": "الدور المهني",
+      "facilityLabel": "المنشأة",
+      "notSet": "غير محدد",
+      "dataHandlingLabel": "معالجة البيانات",
+      "dataHandlingValue": "اصطناعية، محلية فقط"
+    },
+    "firebase": {
+      "eyebrow": "حدود التكامل المستقبلية مع <firebase>Firebase</firebase>",
+      "title": "غير متصل",
+      "body": "تبقى المصادقة والمزامنة السحابية والتهيئة عن بُعد والتخزين السحابي غير مهيأة عمدًا. لا يحتاج محرك القواعد إليها.",
+      "badge": "تكامل مخطط"
+    },
+    "offlineState": {
+      "eyebrow": "حالة العرض دون اتصال",
+      "title": "تفضيل مساحة العمل المحلية",
+      "body": "استخدم أداة المحاكاة لمراجعة كيف يُظهر النموذج الأولي الاستخدام المحلي فقط.",
+      "disableSimulation": "إيقاف محاكاة عدم الاتصال",
+      "enableSimulation": "تفعيل محاكاة عدم الاتصال"
+    },
+    "about": {
+      "eyebrow": "حول <brand>VERALA</brand>",
+      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "paragraph1": "<strongTag>نموذج بحثي أولي عملي.</strongTag> المحتوى السريري بانتظار التحقق السريري حيثما يلزم.",
+      "paragraph2": "تجمع تسمية <brand>VERALA</brand> بين الكلمة اللاتينية <emTag>VERITAS</emTag> التي تعني الحقيقة، والمقطع «LA» المشتق من لقب المؤلف الرئيسي Boulahia. وتمثل كاختصار تقني إنجليزي الكلمات: Verification وEvidence وReasoning وAdaptive وLocal وAction.",
+      "verLabel": "V · E · R",
+      "verValue": "التحقق · الدليل · الاستدلال",
+      "alaLabel": "A · L · A",
+      "alaValue": "التكيّف · المحلية · العمل"
+    },
+    "terminology": {
+      "eyebrow": "المصطلحات",
+      "title": "مصطلحات النموذج الأولي"
+    },
+    "ruleLedger": {
+      "eyebrow": "ملفات JSON منظمة محليًا",
+      "title": "القواعد المؤقتة المثبتة"
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "title": "الصفحة غير موجودة",
+    "bodyLine1": "عذرًا، الصفحة التي تبحث عنها غير موجودة.",
+    "bodyLine2": "ربما تم نقلها أو حذفها.",
+    "goHome": "العودة إلى الرئيسية"
+  },
+  "errorBoundary": {
+    "title": "حدث خطأ غير متوقع.",
+    "reload": "إعادة تحميل الصفحة"
+  }
+}

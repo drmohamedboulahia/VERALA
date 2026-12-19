@@ -1,0 +1,322 @@
+{
+  "languageSwitcher": {
+    "label": "Language",
+    "ariaLabel": "Select interface language",
+    "options": {
+      "en": "EN",
+      "fr": "FR",
+      "es": "ES",
+      "ar": "العربية"
+    },
+    "names": {
+      "en": "English",
+      "fr": "Français",
+      "es": "Español",
+      "ar": "العربية"
+    }
+  },
+  "common": {
+    "brand": "VERALA",
+    "brandTagline": "Clinical support, locally resilient",
+    "brandHomeAria": "VERALA home",
+    "prototypeBadge": "Prototype <version>{{version}}</version>",
+    "rulesetBadge": "Ruleset <version>{{version}}</version>",
+    "localLedgerTag": "LOCAL LEDGER",
+    "back": "Back",
+    "continue": "Continue",
+    "openCaseAria": "Open {{caseCode}}"
+  },
+  "nav": {
+    "ariaLabel": "Clinical workspace",
+    "dashboard": "Dashboard",
+    "consultation": "New consultation",
+    "history": "Consultation history",
+    "offline": "Offline status",
+    "settings": "Settings",
+    "short": {
+      "dashboard": "Dashboard",
+      "consultation": "New",
+      "history": "History",
+      "offline": "Offline",
+      "settings": "Settings"
+    }
+  },
+  "appShell": {
+    "defaultClinicianName": "Prototype clinician",
+    "defaultClinicianFacility": "Local-only workspace",
+    "workingLocally": "Working locally",
+    "networkAvailable": "Network available",
+    "coreEngineLocal": "Core engine remains local",
+    "noNetworkDetected": "No network detected",
+    "provenanceAria": "Prototype rule and storage status",
+    "provenanceSynthetic": "Synthetic content · clinical validation required",
+    "localOnlySession": "Local-only session",
+    "localEngineActive": "Local engine active"
+  },
+  "workflowLedger": {
+    "ariaLabel": "Consultation progress",
+    "mobileCounter": "Step {{current}} of {{total}}",
+    "steps": {
+      "context": "Patient context",
+      "syndrome": "Syndrome",
+      "assessment": "Assessment",
+      "safety": "Safety review"
+    }
+  },
+  "landing": {
+    "signIn": "Clinician sign in",
+    "eyebrow": "Offline-first clinical decision support",
+    "heroTitleLine1": "Document the assessment.",
+    "heroTitleLine2": "Keep the decision path visible.",
+    "heroLede": "<brand>VERALA</brand> is a working prototype for primary-care teams operating with unreliable connectivity. It records synthetic consultations locally and keeps every placeholder rule traceable.",
+    "openWorkspace": "Open clinician workspace",
+    "reviewScope": "Review prototype scope",
+    "heroImageAlt": "Clinician using a tablet and paper assessment form",
+    "heroCardMark": "Local engine",
+    "heroCardTitleLine1": "Rules remain available",
+    "heroCardTitleLine2": "when connectivity does not.",
+    "heroCardSub": "<db>IndexedDB</db>-backed prototype storage",
+    "capabilitiesAria": "Prototype capabilities",
+    "proofs": {
+      "localTitle": "Works locally",
+      "localBody": "Core pathway logic and synthetic records live in the browser.",
+      "traceableTitle": "Rules are traceable",
+      "traceableBody": "Every output shows its source, date, and version.",
+      "reviewTitle": "Built for review",
+      "reviewBody": "Clinical content is visibly marked for governance validation."
+    },
+    "scopeEyebrow": "The first working surface",
+    "scopeTitle": "Three pathways. One local ledger.",
+    "scopeBody": "The initial prototype covers synthetic assessment pathways for acute respiratory infection, acute diarrheal illness, and urinary symptoms. It deliberately omits treatment specifics until qualified governance validates the clinical content.",
+    "scopeImageAlt": "Abstract field-manual illustration of an offline clinical tablet",
+    "provenanceEyebrow": "Provenance is part of the interface",
+    "provenanceTitle": "Versioned rules are not hidden behind the result.",
+    "provenanceBody": "The recommendation surface places the rule version, source, effective date, and synthetic-content boundary alongside the assessment summary. Future validated rules can replace these placeholders without changing the local decision engine.",
+    "provenanceImageAlt": "Abstract layered research ledger materials",
+    "footer": "<brand>VERALA</brand> <version>v0.1.0</version> · Synthetic data only · Clinical validation required before use."
+  },
+  "login": {
+    "defaultDisplayName": "Prototype Clinician",
+    "defaultFacility": "Primary care demonstration site",
+    "defaultRole": "Primary-care clinician",
+    "asideEyebrow": "Local workspace access",
+    "asideTitleLine1": "Start with the tool,",
+    "asideTitleLine2": "not the network.",
+    "asideBody": "This prototype creates a local clinician profile only. It does not connect to <firebase>Firebase</firebase> or a cloud identity service.",
+    "featureOffline": "Continues when offline",
+    "featureSynthetic": "Synthetic data only",
+    "formEyebrow": "Clinician profile",
+    "formTitle": "Enter the local workspace",
+    "formIntro": "Use a synthetic profile for this demonstration. No credentials are transmitted or verified.",
+    "displayNameLabel": "Display name",
+    "facilityLabel": "Facility label",
+    "roleLabel": "Role",
+    "submit": "Continue to dashboard",
+    "footnote": "Future authentication is intentionally isolated behind a planned <firebase>Firebase</firebase> integration boundary."
+  },
+  "dashboard": {
+    "eyebrow": "Clinical workspace",
+    "title": "Review local clinical workload",
+    "intro": "Start a synthetic consultation, review records stored on this device, or inspect the local rule ledger.",
+    "newConsultation": "New consultation",
+    "snapshotAria": "Local workspace snapshot",
+    "metrics": {
+      "localRecordsLabel": "LOCAL RECORDS",
+      "localRecordsSub": "synthetic consultations",
+      "escalationFlagsLabel": "ESCALATION FLAGS",
+      "escalationFlagsSub": "flagged in stored test cases",
+      "engineStateLabel": "ENGINE STATE",
+      "engineStateLocalOnly": "Local-only",
+      "engineStateLocalNetwork": "Local + network",
+      "engineStateSub": "rule evaluation never needs a network"
+    },
+    "primaryAction": {
+      "eyebrow": "Consultation pathway",
+      "title": "Begin a documented assessment.",
+      "body": "Capture a synthetic case code, select one of three pathways, record structured answers, then review an auditable placeholder result.",
+      "cta": "Start consultation"
+    },
+    "pathwaysPanel": {
+      "eyebrow": "Available pathways",
+      "badge": "placeholder rule"
+    },
+    "recentPanel": {
+      "eyebrow": "Recent local records",
+      "empty": "No consultations are stored locally yet.",
+      "viewHistory": "View history"
+    }
+  },
+  "consultation": {
+    "eyebrow": "New consultation",
+    "title": "Document a synthetic assessment",
+    "defaultClinicianLabel": "Prototype clinician",
+    "defaultFacility": "Primary care demonstration site",
+    "errors": {
+      "missingCaseCode": "Enter a synthetic case code before continuing.",
+      "missingSyndrome": "Select one pathway to continue.",
+      "missingAnswers": "Record each synthetic assessment answer before continuing."
+    },
+    "savedToast": "Synthetic consultation saved to this device.",
+    "step1": {
+      "eyebrow": "Step 01 · Patient context",
+      "title": "Record only the minimum synthetic context.",
+      "lede": "The prototype deliberately avoids patient names, dates of birth, contact details, and other direct identifiers.",
+      "caseCodeLabel": "Synthetic case code",
+      "ageBandLabel": "Age band",
+      "clinicalSettingLabel": "Clinical setting"
+    },
+    "step2": {
+      "eyebrow": "Step 02 · Syndrome selection",
+      "title": "Select the primary pathway.",
+      "lede": "Only three synthetic pathways are in scope for <brand>VERALA</brand> <version>v0.1.0</version>."
+    },
+    "step3": {
+      "eyebrow": "Step 03 · Structured assessment",
+      "lede": "Record the synthetic answers. The red-flag items are then shown as an explicit safety review.",
+      "escalationScreenLabel": "Synthetic escalation screen",
+      "assessmentItemLabel": "Assessment item"
+    },
+    "step4": {
+      "eyebrow": "Step 04 · Safety review",
+      "title": "Confirm the recorded synthetic safety signals.",
+      "flagsRecorded_one": "{{count}} synthetic escalation flag recorded",
+      "flagsRecorded_other": "{{count}} synthetic escalation flags recorded",
+      "noFlagsTitle": "No synthetic escalation flags recorded",
+      "reviewPathway": "Pathway",
+      "reviewRuleVersion": "Rule version",
+      "reviewContentStatus": "Content status"
+    },
+    "saveAndReview": "Save and review result"
+  },
+  "history": {
+    "eyebrow": "Local ledger",
+    "title": "Consultation history",
+    "intro": "Only synthetic, non-identifying records saved on this device are shown below.",
+    "startConsultation": "Start a consultation",
+    "export": {
+      "groupAria": "Export local synthetic ledger",
+      "json": "Export JSON",
+      "csv": "Export CSV",
+      "successJson": "Exported {{count}} synthetic record(s) as JSON.",
+      "successCsv": "Exported {{count}} synthetic record(s) as CSV."
+    },
+    "columns": {
+      "case": "Case",
+      "pathway": "Pathway",
+      "recorded": "Recorded",
+      "ruleVersion": "Rule version",
+      "state": "State",
+      "open": "Open"
+    },
+    "empty": {
+      "title": "No local records yet.",
+      "body": "Complete a synthetic consultation to create the first local ledger entry."
+    }
+  },
+  "recommendation": {
+    "loadingEyebrow": "Recommendation",
+    "loadingTitle": "Loading local record",
+    "loadingBody": "Opening the locally stored synthetic consultation…",
+    "notFoundEyebrow": "Recommendation",
+    "notFoundTitle": "Record not found",
+    "notFoundBody": "This consultation is not available on this device.",
+    "returnToHistory": "Return to history",
+    "eyebrow": "Recommendation record",
+    "title": "Synthetic case <code>{{caseCode}}</code>",
+    "backToHistory": "Consultation history",
+    "sections": {
+      "assessmentSummary": "Clinical assessment summary",
+      "redFlags": "Red flags",
+      "management": "Suggested management",
+      "antibiotic": "Antibiotic recommendation",
+      "dose": "Dose",
+      "duration": "Duration",
+      "referral": "Referral / clinical review"
+    },
+    "createdBy": "Synthetic record created {{date}} by {{clinician}}."
+  },
+  "offline": {
+    "eyebrow": "Offline readiness",
+    "title": "Local capability status",
+    "heroStatusOffline": "Offline mode is active",
+    "heroStatusOnline": "Network currently available",
+    "heroTitle": "The decision engine is stored with the workspace.",
+    "heroBody": "After this application has loaded, its local rule set, synthetic consultations, preferences, and recommendation generation do not depend on a network connection.",
+    "cards": {
+      "indexedDbTitle": "<db>IndexedDB</db> ledger",
+      "indexedDbBody": "Clinical rules, consultations, preferences, and synchronization state persist locally.",
+      "indexedDbNeedsSupport": "Needs browser support",
+      "indexedDbAvailable": "Available",
+      "localEngineTitle": "Local rule engine",
+      "localEngineBody": "Structured placeholder rules are evaluated in the browser without a cloud request.",
+      "localEngineAvailable": "Available",
+      "connectivityTitle": "Connectivity signal",
+      "connectivityBodyOnline": "The browser reports a network connection, but core workflows remain local.",
+      "connectivityBodyOffline": "The browser reports no network connection; local workflows remain available.",
+      "connectivityDetected": "Network detected",
+      "connectivityWorkingOffline": "Working offline"
+    },
+    "simulation": {
+      "eyebrow": "Demonstration control",
+      "title": "Simulate an offline session",
+      "body": "This does not disable your browser connection. It changes the prototype’s visible state so you can review the offline-first interface.",
+      "on": "Simulation on",
+      "off": "Simulation off"
+    }
+  },
+  "settings": {
+    "eyebrow": "Workspace configuration",
+    "title": "Settings and rule ledger",
+    "profile": {
+      "eyebrow": "Local clinician profile",
+      "defaultName": "Prototype clinician",
+      "roleLabel": "Role",
+      "facilityLabel": "Facility",
+      "notSet": "Not set",
+      "dataHandlingLabel": "Data handling",
+      "dataHandlingValue": "Synthetic, local-only"
+    },
+    "firebase": {
+      "eyebrow": "Future <firebase>Firebase</firebase> boundary",
+      "title": "Not connected",
+      "body": "Authentication, cloud synchronization, remote configuration, and persistence remain deliberately unconfigured. The rule engine does not require them.",
+      "badge": "Planned integration"
+    },
+    "offlineState": {
+      "eyebrow": "Offline presentation state",
+      "title": "Local workspace preference",
+      "body": "Use the simulation control to review how the prototype signals local-only use.",
+      "disableSimulation": "Disable offline simulation",
+      "enableSimulation": "Enable offline simulation"
+    },
+    "about": {
+      "eyebrow": "About <brand>VERALA</brand>",
+      "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
+      "paragraph1": "<strongTag>Functional research prototype.</strongTag> Clinical content is pending validation where applicable.",
+      "paragraph2": "<brand>VERALA</brand> combines <emTag>VERITAS</emTag>, the Latin word for truth, with “LA,” derived from the lead author’s surname, Boulahia. As a technical acronym, it represents Verification, Evidence, Reasoning, Adaptive, Local, and Action.",
+      "verLabel": "V · E · R",
+      "verValue": "Verification · Evidence · Reasoning",
+      "alaLabel": "A · L · A",
+      "alaValue": "Adaptive · Local · Action"
+    },
+    "terminology": {
+      "eyebrow": "Terminology",
+      "title": "Prototype terms"
+    },
+    "ruleLedger": {
+      "eyebrow": "Local structured JSON",
+      "title": "Installed placeholder rules"
+    }
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page Not Found",
+    "bodyLine1": "Sorry, the page you are looking for doesn't exist.",
+    "bodyLine2": "It may have been moved or deleted.",
+    "goHome": "Go Home"
+  },
+  "errorBoundary": {
+    "title": "An unexpected error occurred.",
+    "reload": "Reload Page"
+  }
+}

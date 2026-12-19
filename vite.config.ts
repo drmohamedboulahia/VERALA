@@ -1,6 +1,7 @@
 import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
@@ -203,7 +204,54 @@ function vitePluginStorageProxy(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy()];
+function vitePluginServiceWorkerPrecache(): Plugin {
+  return {
+    name: "verala-sw-precache",
+    apply: "build",
+    closeBundle() {
+      const outDir = path.resolve(PROJECT_ROOT, "dist", "public");
+      const swPath = path.join(outDir, "sw.js");
+      const assetsDir = path.join(outDir, "assets");
+      if (!fs.existsSync(swPath) || !fs.existsSync(assetsDir)) return;
+
+      const builtAssets = fs
+        .readdirSync(assetsDir)
+        .filter((file) => /\.(?:js|mjs|css|woff2?|ttf|otf|png|jpe?g|svg|webp)$/i.test(file))
+        .sort()
+        .map((file) => `/assets/${file}`);
+
+      const precacheList = [
+        "/",
+        "/index.html",
+        "/manifest.webmanifest",
+        "/logo.png",
+        "/hero.jpg",
+        "/resilience.jpg",
+        "/provenance.jpg",
+        ...builtAssets,
+      ];
+
+      const versionHash = crypto
+        .createHash("sha256")
+        .update(precacheList.join("|"))
+        .digest("hex")
+        .slice(0, 8);
+
+      let swSource = fs.readFileSync(swPath, "utf-8");
+      swSource = swSource.replace(
+        /const CACHE_NAME = "[^"]+";/,
+        `const CACHE_NAME = "verala-v0-2-${versionHash}";`,
+      );
+      swSource = swSource.replace(
+        /const PRECACHE_ASSETS = \[[\s\S]*?\];/,
+        `const PRECACHE_ASSETS = ${JSON.stringify(precacheList, null, 2)};`,
+      );
+      fs.writeFileSync(swPath, swSource, "utf-8");
+    },
+  };
+}
+
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginServiceWorkerPrecache()];
 
 export default defineConfig({
   plugins,
