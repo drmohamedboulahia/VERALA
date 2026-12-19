@@ -289,6 +289,28 @@
       "disableSimulation": "Desactivar simulación sin conexión",
       "enableSimulation": "Activar simulación sin conexión"
     },
+    "localAi": {
+      "eyebrow": "Motor de IA local (opcional)",
+      "title": "Adaptador privado de búsqueda de guías",
+      "body": "Recuperación semántica opcional (capa 2A) mediante un entorno Ollama local. El motor determinista nunca depende de la IA y recurre automáticamente a la búsqueda léxica sin conexión cuando Ollama no está disponible.",
+      "statusConnected": "Conectado: <model>{{model}}</model>",
+      "statusFallback": "Alternativa léxica sin conexión",
+      "indexSummarySemantic": "{{count}}/{{total}} extractos indexados localmente (MRL {{dims}}d)",
+      "indexSummaryLexical": "{{count}} extractos sintéticos listos (modo léxico)",
+      "modelMissingHint": "Ollama respondió, pero <model>{{model}}</model> no figura en /api/tags.",
+      "endpointLabel": "Dirección local de Ollama",
+      "testConnection": "Probar conexión",
+      "indexLibrary": "Indexar biblioteca localmente",
+      "indexing": "Indexando…",
+      "boundaryNote": "Los fragmentos y vectores opcionales se aíslan en el almacén IndexedDB <store>guideline_index</store>, separado de los registros de consulta.",
+      "toasts": {
+        "connected": "Conectado al modelo local {{model}}.",
+        "fallback": "Ollama local no disponible. Se usa la alternativa léxica sin conexión.",
+        "seededLexical": "Se guardaron {{count}} extractos sintéticos para búsqueda léxica sin conexión.",
+        "indexedSemantic": "Se indexaron {{count}} extractos localmente (Float32Array {{dims}}d).",
+        "indexError": "No se pudo indexar la biblioteca de referencia local ({{detail}})."
+      }
+    },
     "about": {
       "eyebrow": "Acerca de <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -318,5 +340,36 @@
   "errorBoundary": {
     "title": "Ocurrió un error inesperado.",
     "reload": "Recargar página"
+  },
+  "referenceSearch": {
+    "trigger": "Buscar referencias",
+    "eyebrow": "Capa 2A · Biblioteca sintética",
+    "title": "Búsqueda de referencias",
+    "close": "Cerrar búsqueda de referencias",
+    "inputLabel": "Buscar extractos sintéticos de referencia",
+    "placeholder": "Buscar IRA, deshidratación, urinario, WHO AWaRe…",
+    "disclaimer": "Solo búsqueda de referencias: no sirve para diagnóstico ni tratamiento clínico; verifique siempre con guías aprobadas.",
+    "browseHint": "Mostrando todos los extractos sintéticos incluidos localmente. Escriba palabras clave para ordenar coincidencias.",
+    "searching": "Buscando en extractos locales…",
+    "noResultsTitle": "Sin extractos coincidentes",
+    "noResultsBody": "Pruebe términos más amplios como respiratorio, deshidratación, urinario o AWaRe.",
+    "scoreLabel": "Coincidencia {{score}}%",
+    "excerptCount_one": "{{count}} extracto",
+    "excerptCount_other": "{{count}} extractos",
+    "modes": {
+      "semantic": "Semántica: EmbeddingGemma",
+      "lexical": "Alternativa léxica local"
+    },
+    "domains": {
+      "ari": "IRA",
+      "diarrhea": "Enfermedad diarreica aguda",
+      "urinary": "Síntomas urinarios",
+      "awareGovernance": "Gobernanza WHO AWaRe"
+    },
+    "meta": {
+      "source": "Fuente",
+      "idVersion": "ID · Versión",
+      "status": "Estado"
+    }
   }
 }

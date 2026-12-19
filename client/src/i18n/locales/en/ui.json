@@ -289,6 +289,28 @@
       "disableSimulation": "Disable offline simulation",
       "enableSimulation": "Enable offline simulation"
     },
+    "localAi": {
+      "eyebrow": "Local AI Engine (Optional)",
+      "title": "Private guideline search adapter",
+      "body": "Optional Layer 2A semantic retrieval via a local Ollama runtime. The deterministic rule engine never depends on AI, and search automatically falls back to offline keyword matching when Ollama is unavailable.",
+      "statusConnected": "Connected: <model>{{model}}</model>",
+      "statusFallback": "Offline Lexical Fallback",
+      "indexSummarySemantic": "{{count}}/{{total}} excerpts indexed locally ({{dims}}d MRL)",
+      "indexSummaryLexical": "{{count}} synthetic excerpts ready (lexical mode)",
+      "modelMissingHint": "Ollama responded, but <model>{{model}}</model> was not listed in /api/tags.",
+      "endpointLabel": "Local Ollama endpoint",
+      "testConnection": "Test Connection",
+      "indexLibrary": "Index Reference Library Locally",
+      "indexing": "Indexing…",
+      "boundaryNote": "Chunks and optional vectors are isolated in the <store>guideline_index</store> IndexedDB store, separate from consultation records.",
+      "toasts": {
+        "connected": "Connected to local model {{model}}.",
+        "fallback": "Local Ollama unavailable. Using offline lexical fallback.",
+        "seededLexical": "Saved {{count}} synthetic excerpts for offline keyword search.",
+        "indexedSemantic": "Indexed {{count}} excerpts locally ({{dims}}d Float32Array).",
+        "indexError": "Could not index the local reference library ({{detail}})."
+      }
+    },
     "about": {
       "eyebrow": "About <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -318,5 +340,36 @@
   "errorBoundary": {
     "title": "An unexpected error occurred.",
     "reload": "Reload Page"
+  },
+  "referenceSearch": {
+    "trigger": "Reference Search",
+    "eyebrow": "Layer 2A · Synthetic library",
+    "title": "Reference search",
+    "close": "Close reference search",
+    "inputLabel": "Search synthetic reference excerpts",
+    "placeholder": "Search ARI, dehydration, urinary, WHO AWaRe…",
+    "disclaimer": "Reference search only — not for clinical diagnosis or treatment; verify against governed guidelines.",
+    "browseHint": "Showing all locally bundled synthetic excerpts. Enter keywords to rank matches.",
+    "searching": "Searching local excerpts…",
+    "noResultsTitle": "No matching excerpts",
+    "noResultsBody": "Try broader terms such as respiratory, dehydration, urinary, or AWaRe.",
+    "scoreLabel": "Match {{score}}%",
+    "excerptCount_one": "{{count}} excerpt",
+    "excerptCount_other": "{{count}} excerpts",
+    "modes": {
+      "semantic": "Semantic: EmbeddingGemma",
+      "lexical": "Local Keyword Fallback"
+    },
+    "domains": {
+      "ari": "ARI",
+      "diarrhea": "Acute Diarrheal Illness",
+      "urinary": "Urinary Symptoms",
+      "awareGovernance": "WHO AWaRe Governance"
+    },
+    "meta": {
+      "source": "Source",
+      "idVersion": "ID · Version",
+      "status": "Status"
+    }
   }
 }

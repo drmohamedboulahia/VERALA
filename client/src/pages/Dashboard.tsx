@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { AppShell } from "@/components/AppShell";
+import { ReferenceSearchDrawer } from "@/components/ReferenceSearchDrawer";
 import { StatusPill } from "@/components/StatusPill";
 import { useAppState } from "@/contexts/AppState";
 import { listConsultations } from "@/lib/local-db";
@@ -35,10 +36,13 @@ export default function Dashboard() {
             {t("rules:disclaimers.dashboardBoundary")}
           </span>
         </div>
-        <Link href="/consultation" className="button button--primary">
-          <ClipboardPlus size={17} />
-          {t("ui:dashboard.newConsultation")}
-        </Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <ReferenceSearchDrawer />
+          <Link href="/consultation" className="button button--primary">
+            <ClipboardPlus size={17} />
+            {t("ui:dashboard.newConsultation")}
+          </Link>
+        </div>
       </section>
       <section className="metric-grid" aria-label={t("ui:dashboard.snapshotAria")}>
         <article className="metric-card">

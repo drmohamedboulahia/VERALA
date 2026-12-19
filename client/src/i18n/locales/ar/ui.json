@@ -293,6 +293,28 @@
       "disableSimulation": "إيقاف محاكاة عدم الاتصال",
       "enableSimulation": "تفعيل محاكاة عدم الاتصال"
     },
+    "localAi": {
+      "eyebrow": "محرك الذكاء الاصطناعي المحلي (اختياري)",
+      "title": "موائم البحث المحلي الخاص في الأدلة",
+      "body": "استرجاع دلالي اختياري (الطبقة 2A) عبر بيئة Ollama محلية. لا يعتمد محرك القواعد الحتمي أبدًا على الذكاء الاصطناعي، ويعود البحث تلقائيًا إلى مطابقة الكلمات المفتاحية دون اتصال عند عدم توفر Ollama.",
+      "statusConnected": "متصل: <model>{{model}}</model>",
+      "statusFallback": "البديل النصي دون اتصال",
+      "indexSummarySemantic": "تمت فهرسة {{count}}/{{total}} مقتطفًا محليًا ({{dims}}d MRL)",
+      "indexSummaryLexical": "{{count}} مقتطفات اصطناعية جاهزة (الوضع النصي)",
+      "modelMissingHint": "استجاب Ollama، لكن النموذج <model>{{model}}</model> غير مدرج في /api/tags.",
+      "endpointLabel": "عنوان Ollama المحلي",
+      "testConnection": "اختبار الاتصال",
+      "indexLibrary": "فهرسة مكتبة المراجع محليًا",
+      "indexing": "جارٍ الفهرسة…",
+      "boundaryNote": "تُعزل المقتطفات والمتجهات الاختيارية في مخزن IndexedDB المسمى <store>guideline_index</store>، منفصلًا عن سجلات الاستشارات.",
+      "toasts": {
+        "connected": "تم الاتصال بالنموذج المحلي {{model}}.",
+        "fallback": "خادم Ollama المحلي غير متاح. يتم استخدام البديل النصي دون اتصال.",
+        "seededLexical": "تم حفظ {{count}} مقتطفًا اصطناعيًا للبحث بالكلمات المفتاحية دون اتصال.",
+        "indexedSemantic": "تمت فهرسة {{count}} مقتطفًا محليًا (Float32Array {{dims}}d).",
+        "indexError": "تعذرت فهرسة مكتبة المراجع المحلية ({{detail}})."
+      }
+    },
     "about": {
       "eyebrow": "حول <brand>VERALA</brand>",
       "title": "<brand>VERALA</brand> <version>V0.1.0</version>",
@@ -322,5 +344,40 @@
   "errorBoundary": {
     "title": "حدث خطأ غير متوقع.",
     "reload": "إعادة تحميل الصفحة"
+  },
+  "referenceSearch": {
+    "trigger": "البحث في المراجع",
+    "eyebrow": "الطبقة 2A · مكتبة اصطناعية",
+    "title": "البحث في المراجع",
+    "close": "إغلاق البحث في المراجع",
+    "inputLabel": "البحث في المقتطفات المرجعية الاصطناعية",
+    "placeholder": "ابحث عن ARI أو الجفاف أو الأعراض البولية أو WHO AWaRe…",
+    "disclaimer": "للبحث المرجعي فقط — وليس للتشخيص أو العلاج السريري؛ تحقّق دائمًا من الأدلة المعتمدة.",
+    "browseHint": "تُعرض جميع المقتطفات الاصطناعية المضمنة محليًا. أدخل كلمات مفتاحية لترتيب النتائج.",
+    "searching": "جارٍ البحث في المقتطفات المحلية…",
+    "noResultsTitle": "لا توجد مقتطفات مطابقة",
+    "noResultsBody": "جرّب مصطلحات أوسع مثل respiratory أو dehydration أو urinary أو AWaRe.",
+    "scoreLabel": "التطابق {{score}}%",
+    "excerptCount_zero": "{{count}} مقتطفات",
+    "excerptCount_one": "مقتطف واحد ({{count}})",
+    "excerptCount_two": "مقتطفان ({{count}})",
+    "excerptCount_few": "{{count}} مقتطفات",
+    "excerptCount_many": "{{count}} مقتطفًا",
+    "excerptCount_other": "{{count}} مقتطف",
+    "modes": {
+      "semantic": "دلالي: EmbeddingGemma",
+      "lexical": "البديل النصي المحلي"
+    },
+    "domains": {
+      "ari": "العدوى التنفسية الحادة",
+      "diarrhea": "الإسهال الحاد",
+      "urinary": "الأعراض البولية",
+      "awareGovernance": "حوكمة WHO AWaRe"
+    },
+    "meta": {
+      "source": "المصدر",
+      "idVersion": "المعرّف · الإصدار",
+      "status": "الحالة"
+    }
   }
 }

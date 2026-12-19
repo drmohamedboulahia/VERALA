@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
+import { ReferenceSearchDrawer } from "@/components/ReferenceSearchDrawer";
 import { WorkflowLedger } from "@/components/WorkflowLedger";
 import { useAppState } from "@/contexts/AppState";
 import { saveConsultation } from "@/lib/local-db";
@@ -81,6 +82,9 @@ export default function Consultation() {
                 components={{ strongTag: <strong /> }}
               />
             </p>
+          </div>
+          <div className="mt-3">
+            <ReferenceSearchDrawer buttonClassName="w-full" />
           </div>
         </aside>
         <section className="consultation-stage">

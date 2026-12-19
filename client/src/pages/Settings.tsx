@@ -1,7 +1,21 @@
 /** Field Ledger / VERALA V0.1 controlled update: Settings is the non-clinical documentation surface; clinical logic remains unchanged. */
-import { Cloud, Database, FileCode2, FileText, Info, ShieldCheck } from "lucide-react";
+import { Cloud, Cpu, Database, FileCode2, FileText, Info, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import {
+  loadLocalAiConfig,
+  normalizeBaseUrl,
+  OllamaBiomedEmbeddingProvider,
+  saveLocalAiConfig,
+  shouldAutoCheckLocalOllama,
+} from "@/ai/embedding-provider";
+import {
+  getGuidelineIndexMeta,
+  indexGuidelinesWithProvider,
+  seedSampleGuidelines,
+} from "@/ai/guideline-store";
+import { DEFAULT_EMBEDDING_MODEL, DEFAULT_OLLAMA_BASE_URL, type GuidelineIndexMeta } from "@/ai/types";
 import { AppShell } from "@/components/AppShell";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { StatusPill } from "@/components/StatusPill";
@@ -25,12 +39,101 @@ export default function Settings() {
   const { t } = useTranslation(["ui", "rules"]);
   const { clinician, preferences, setSimulatedOffline } = useAppState();
   const [rules, setRules] = useState<ClinicalRule[]>([]);
+  const [aiEndpoint, setAiEndpoint] = useState<string>(() => loadLocalAiConfig().baseUrl);
+  const [aiConnected, setAiConnected] = useState(false);
+  const [aiReason, setAiReason] = useState<string | undefined>(undefined);
+  const [isCheckingAi, setIsCheckingAi] = useState(false);
+  const [isIndexing, setIsIndexing] = useState(false);
+  const [indexMeta, setIndexMeta] = useState<GuidelineIndexMeta>({
+    totalChunks: 0,
+    vectorizedChunks: 0,
+  });
 
   useEffect(() => {
     listClinicalRules()
       .then(setRules)
       .catch(() => setRules([]));
+
+    getGuidelineIndexMeta()
+      .then(setIndexMeta)
+      .catch(() => setIndexMeta({ totalChunks: 0, vectorizedChunks: 0 }));
+
+    const config = loadLocalAiConfig();
+    if (shouldAutoCheckLocalOllama(config)) {
+      const provider = new OllamaBiomedEmbeddingProvider({
+        baseUrl: config.baseUrl,
+        model: config.model,
+      });
+      provider.healthCheck().then((status) => {
+        setAiConnected(status.available);
+        setAiReason(status.reason);
+      });
+    }
   }, []);
+
+  async function handleTestConnection() {
+    const normalized = normalizeBaseUrl(aiEndpoint);
+    setAiEndpoint(normalized);
+    saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+    setIsCheckingAi(true);
+    try {
+      const provider = new OllamaBiomedEmbeddingProvider({
+        baseUrl: normalized,
+        model: DEFAULT_EMBEDDING_MODEL,
+      });
+      const status = await provider.healthCheck();
+      setAiConnected(status.available);
+      setAiReason(status.reason);
+      if (status.available) {
+        toast.success(
+          t("ui:settings.localAi.toasts.connected", { model: DEFAULT_EMBEDDING_MODEL })
+        );
+      } else {
+        toast.info(t("ui:settings.localAi.toasts.fallback"));
+      }
+    } finally {
+      setIsCheckingAi(false);
+    }
+  }
+
+  async function handleIndexLibrary() {
+    const normalized = normalizeBaseUrl(aiEndpoint);
+    setAiEndpoint(normalized);
+    saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+    setIsIndexing(true);
+    try {
+      const provider = new OllamaBiomedEmbeddingProvider({
+        baseUrl: normalized,
+        model: DEFAULT_EMBEDDING_MODEL,
+      });
+      const status = await provider.healthCheck();
+      setAiConnected(status.available);
+      setAiReason(status.reason);
+      if (!status.available) {
+        const meta = await seedSampleGuidelines();
+        setIndexMeta(meta);
+        toast.info(t("ui:settings.localAi.toasts.seededLexical", { count: meta.totalChunks }));
+        return;
+      }
+      const meta = await indexGuidelinesWithProvider(provider);
+      setIndexMeta(meta);
+      toast.success(
+        t("ui:settings.localAi.toasts.indexedSemantic", {
+          count: meta.vectorizedChunks,
+          dims: meta.embeddingDimensions ?? 256,
+        })
+      );
+    } catch (error) {
+      console.warn("[VERALA local-ai] Failed to index reference library:", error);
+      const detail =
+        error instanceof Error && error.message.trim()
+          ? error.message.trim().slice(0, 140)
+          : String(error);
+      toast.error(t("ui:settings.localAi.toasts.indexError", { detail }));
+    } finally {
+      setIsIndexing(false);
+    }
+  }
 
   return (
     <AppShell eyebrow={t("ui:settings.eyebrow")} title={t("ui:settings.title")}>
@@ -90,6 +193,109 @@ export default function Settings() {
           </div>
         </section>
       </div>
+
+      <section className="panel mt-4" aria-labelledby="local-ai-title">
+        <div className="panel__eyebrow">
+          <Cpu size={18} />
+          {t("ui:settings.localAi.eyebrow")}
+        </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
+          <div className="min-w-0">
+            <h2 id="local-ai-title">{t("ui:settings.localAi.title")}</h2>
+            <p>{t("ui:settings.localAi.body")}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <StatusPill tone={aiConnected ? "online" : "placeholder"}>
+                {aiConnected ? (
+                  <Trans
+                    ns="ui"
+                    i18nKey="settings.localAi.statusConnected"
+                    values={{ model: DEFAULT_EMBEDDING_MODEL }}
+                    components={{ model: <span dir="ltr" className="inline-block font-mono" /> }}
+                  />
+                ) : (
+                  t("ui:settings.localAi.statusFallback")
+                )}
+              </StatusPill>
+              <span className="text-xs text-[#59616A]">
+                {indexMeta.vectorizedChunks > 0
+                  ? t("ui:settings.localAi.indexSummarySemantic", {
+                      count: indexMeta.vectorizedChunks,
+                      total: indexMeta.totalChunks,
+                      dims: indexMeta.embeddingDimensions ?? 256,
+                    })
+                  : t("ui:settings.localAi.indexSummaryLexical", {
+                      count: indexMeta.totalChunks,
+                    })}
+              </span>
+            </div>
+            {!aiConnected && aiReason === "model-not-installed" && (
+              <p className="mt-2 mb-0 text-xs text-[#9B7218]">
+                <Trans
+                  ns="ui"
+                  i18nKey="settings.localAi.modelMissingHint"
+                  values={{ model: DEFAULT_EMBEDDING_MODEL }}
+                  components={{ model: <span dir="ltr" className="inline-block font-mono" /> }}
+                />
+              </p>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-3">
+            <label className="field" htmlFor="local-ai-endpoint">
+              {t("ui:settings.localAi.endpointLabel")}
+              <input
+                id="local-ai-endpoint"
+                type="url"
+                dir="ltr"
+                value={aiEndpoint}
+                placeholder={DEFAULT_OLLAMA_BASE_URL}
+                onChange={(event) => setAiEndpoint(event.target.value)}
+                onBlur={() => {
+                  const normalized = normalizeBaseUrl(aiEndpoint);
+                  setAiEndpoint(normalized);
+                  saveLocalAiConfig({ baseUrl: normalized, model: DEFAULT_EMBEDDING_MODEL });
+                }}
+                className="min-h-[44px] w-full text-start"
+              />
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <button
+                type="button"
+                className="button button--secondary min-h-[44px] flex-1"
+                disabled={isCheckingAi || isIndexing}
+                onClick={handleTestConnection}
+              >
+                <RefreshCw
+                  size={15}
+                  className={isCheckingAi ? "animate-spin" : ""}
+                  aria-hidden="true"
+                />
+                {t("ui:settings.localAi.testConnection")}
+              </button>
+              <button
+                type="button"
+                className="button button--primary min-h-[44px] flex-1"
+                disabled={isIndexing || isCheckingAi}
+                onClick={handleIndexLibrary}
+              >
+                <Database size={15} aria-hidden="true" />
+                {isIndexing
+                  ? t("ui:settings.localAi.indexing")
+                  : t("ui:settings.localAi.indexLibrary")}
+              </button>
+            </div>
+            <p className="m-0 text-[11px] leading-relaxed text-[#59616A]">
+              <Trans
+                ns="ui"
+                i18nKey="settings.localAi.boundaryNote"
+                components={{
+                  store: <span dir="ltr" className="inline-block font-mono" />,
+                }}
+              />
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className="about-verala panel" aria-labelledby="about-verala-title">
         <div className="panel__eyebrow">
