@@ -1,0 +1,195 @@
+{
+  "_meta": {
+    "language": "es",
+    "baseRuleVersion": "v0.1.0-placeholder",
+    "translationStatus": "draft-pending-clinical-review"
+  },
+  "syndromes": {
+    "ari": {
+      "label": "Infección respiratoria aguda",
+      "shortLabel": "Síntomas respiratorios",
+      "description": "Ruta de evaluación sintética para un cuadro respiratorio agudo."
+    },
+    "diarrhea": {
+      "label": "Enfermedad diarreica aguda",
+      "shortLabel": "Enfermedad diarreica",
+      "description": "Ruta de evaluación sintética para un cuadro gastrointestinal agudo."
+    },
+    "urinary": {
+      "label": "Síntomas urinarios",
+      "shortLabel": "Síntomas urinarios",
+      "description": "Ruta de evaluación sintética para síntomas urinarios no complicados."
+    }
+  },
+  "questions": {
+    "ari_duration_short": {
+      "label": "¿Los síntomas sintéticos se registran como de inicio reciente?",
+      "help": "Pregunta de documentación del prototipo; no establece un diagnóstico."
+    },
+    "ari_breathing_distress": {
+      "label": "¿Se registra dificultad respiratoria o distrés respiratorio visible?",
+      "help": "Si está presente en este caso sintético de prueba, el prototipo muestra un signo de alarma."
+    },
+    "ari_reduced_consciousness": {
+      "label": "¿Se registra disminución del estado de alerta o incapacidad para responder con normalidad?"
+    },
+    "diarrhea_acute_onset": {
+      "label": "¿Los síntomas sintéticos se registran como de inicio agudo?",
+      "help": "Pregunta de documentación del prototipo; no establece un diagnóstico."
+    },
+    "diarrhea_severe_dehydration": {
+      "label": "¿Se registran signos de deshidratación grave?",
+      "help": "Si está presente en este caso sintético de prueba, el prototipo muestra un signo de alarma."
+    },
+    "diarrhea_blood_in_stool": {
+      "label": "¿Se registra sangre en las heces?"
+    },
+    "urinary_lower_tract_symptoms": {
+      "label": "¿Se registran síntomas urinarios bajos en este caso sintético?",
+      "help": "Pregunta de documentación del prototipo; no establece un diagnóstico."
+    },
+    "urinary_fever_flank_pain": {
+      "label": "¿Se registra fiebre o dolor en el flanco?",
+      "help": "Si está presente en este caso sintético de prueba, el prototipo muestra un signo de alarma."
+    },
+    "urinary_pregnancy_or_complexity": {
+      "label": "¿Se registra embarazo u otro factor de complejidad?"
+    }
+  },
+  "answerChoices": {
+    "yes": "Sí",
+    "no": "No",
+    "unknown": "Desconocido"
+  },
+  "ageBands": {
+    "child": "Niño/a",
+    "adult": "Adulto/a",
+    "older-adult": "Adulto/a mayor",
+    "unknown": "No registrado"
+  },
+  "clinicalSettings": {
+    "primary-care": "Clínica de atención primaria",
+    "outreach": "Atención extramural / alcance comunitario",
+    "other": "Otro entorno"
+  },
+  "rules": {
+    "verala-ari-assessment-v0-1": {
+      "title": "Infección respiratoria aguda — ruta de evaluación sintética"
+    },
+    "verala-diarrhea-assessment-v0-1": {
+      "title": "Enfermedad diarreica aguda — ruta de evaluación sintética"
+    },
+    "verala-urinary-assessment-v0-1": {
+      "title": "Síntomas urinarios — ruta de evaluación sintética"
+    }
+  },
+  "redFlags": {
+    "ari-respiratory-distress": {
+      "label": "Dificultad respiratoria o distrés respiratorio visible",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    },
+    "ari-reduced-consciousness": {
+      "label": "Disminución del estado de alerta o respuesta anormal",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    },
+    "diarrhea-severe-dehydration": {
+      "label": "Signos de deshidratación grave",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    },
+    "diarrhea-blood-in-stool": {
+      "label": "Sangre en las heces",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    },
+    "urinary-fever-flank-pain": {
+      "label": "Fiebre o dolor en el flanco",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    },
+    "urinary-pregnancy-complexity": {
+      "label": "Embarazo o factor de complejidad",
+      "action": "Criterio sintético de escalamiento documentado; aplicar el protocolo local de revisión urgente."
+    }
+  },
+  "defaults": {
+    "recommendation": "Este prototipo no incluye ninguna recomendación de manejo clínico validada. Utilice protocolos clínicos locales aprobados y criterio profesional.",
+    "antibioticRecommendation": "No se proporciona ninguna recomendación de antibiótico, dosis, clase ni duración en esta regla sintética provisional.",
+    "dose": "No proporcionada — regla provisional.",
+    "duration": "No proporcionada — regla provisional.",
+    "referral": "Cuando exista un signo de alarma sintético, siga el proceso local aprobado de revisión clínica urgente o derivación.",
+    "noAutomatedReferral": "Este prototipo no toma ninguna decisión automatizada de derivación.",
+    "source": "Contenido sintético provisional para demostración de software <brand>VERALA</brand> — validación clínica requerida.",
+    "country": "No especificado",
+    "contentStatusPlaceholder": "Marcador sintético provisional · validación requerida"
+  },
+  "summaries": {
+    "redFlag": "Se registraron criterios sintéticos de escalamiento. Este prototipo no puede diagnosticar ni seleccionar tratamientos.",
+    "criteriaMet": "La ruta de evaluación sintética se completó. Este prototipo no ofrece ninguna recomendación de tratamiento clínico validada.",
+    "criteriaIncomplete": "No se registraron completamente los criterios de la ruta sintética. Revise la evaluación y el protocolo local."
+  },
+  "statuses": {
+    "placeholder": "provisional",
+    "flagged": "Con alerta",
+    "placeholderCapitalized": "Provisional",
+    "syntheticEscalationRecorded": "Escalamiento sintético registrado",
+    "placeholderOutput": "Resultado provisional"
+  },
+  "provenance": {
+    "eyebrow": "Procedencia de la regla",
+    "ruleId": "ID de regla",
+    "version": "Versión",
+    "effectiveDate": "Fecha de vigencia",
+    "source": "Fuente",
+    "country": "País",
+    "storage": "Almacenamiento",
+    "storageValue": "Solo <db>IndexedDB</db> local"
+  },
+  "terminology": {
+    "cdss": {
+      "term": "CDSS / SADC",
+      "definition": "Sistema de apoyo a la decisión clínica."
+    },
+    "offlineFirst": {
+      "term": "Sin conexión primero",
+      "definition": "Las funciones clínicas principales permanecen disponibles sin conectividad de red."
+    },
+    "localRuleEngine": {
+      "term": "Motor de reglas local",
+      "definition": "Las reglas clínicas se ejecutan localmente en lugar de requerir ejecución en la nube."
+    },
+    "ruleVersion": {
+      "term": "Versión de la regla",
+      "definition": "La versión específica de la regla clínica utilizada para generar una recomendación."
+    },
+    "decisionTrace": {
+      "term": "Traza de decisión",
+      "definition": "La secuencia de evaluaciones de reglas que conducen a una recomendación."
+    },
+    "localConfiguration": {
+      "term": "Configuración local",
+      "definition": "Parámetros del establecimiento o regionales aplicados sin modificar el software subyacente."
+    },
+    "antimicrobialStewardship": {
+      "term": "Uso racional de antimicrobianos",
+      "definition": "Apoyo estructurado destinado a mejorar la selección y el uso de antimicrobianos."
+    },
+    "antimicrobialUseSurveillance": {
+      "term": "Vigilancia del uso de antimicrobianos",
+      "definition": "Registro estructurado de información relacionada con la prescripción y el consumo."
+    },
+    "aware": {
+      "term": "AWaRe",
+      "definition": "Clasificación <whoAware>WHO AWaRe</whoAware> — Acceso, Vigilancia y Reserva."
+    }
+  },
+  "disclaimers": {
+    "landingBoundary": "Solo apoyo a la decisión — no realiza diagnósticos ni selección autónoma de tratamientos.",
+    "dashboardBoundary": "Solo prototipo: no es un sistema de diagnóstico ni de prescripción.",
+    "syntheticDataNote": "<strongTag>Solo datos sintéticos.</strongTag> No ingrese identificadores reales de pacientes en este prototipo.",
+    "noCloudSync": "No hay sincronización en la nube habilitada en <version>v0.1.0</version>.",
+    "noFlagNotClinicalDetermination": "La ausencia de una alerta en este prototipo no es una determinación clínica. Revise el protocolo local y el criterio clínico.",
+    "noFlagNotDiagnosticConclusion": "No se registraron signos de alarma sintéticos. Esto no constituye una conclusión diagnóstica.",
+    "clinicalDecisionSupportBanner": "Prototipo de apoyo a la decisión clínica",
+    "validationRequired": "<strongTag>Validación requerida.</strongTag> Este registro contiene reglas sintéticas provisionales y no debe guiar el diagnóstico, tratamiento, prescripción de antibióticos ni derivación de pacientes reales.",
+    "scopeNote": "<strongTag>Nota de alcance:</strongTag> Una implementación en producción debe validar de forma independiente la caché del service worker, las cuotas de almacenamiento del navegador, los controles de dispositivos cifrados, la gobernanza clínica y el comportamiento de recuperación en su entorno operativo previsto.",
+    "ruleLedgerNote": "Todas las reglas instaladas son marcadores sintéticos provisionales. Reemplácelas únicamente mediante gobernanza clínica cualificada y revisión con control de versiones."
+  }
+}

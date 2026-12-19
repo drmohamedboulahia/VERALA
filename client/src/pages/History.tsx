@@ -1,11 +1,8 @@
 /** Field Ledger style reminder: history is a concise local ledger that never exposes patient identifiers. */
 import { ArrowRight, Download, FileClock, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-<<<<<<< Updated upstream
-=======
 import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
->>>>>>> Stashed changes
 import { Link } from "wouter";
 import { AppShell } from "@/components/AppShell";
 import { StatusPill } from "@/components/StatusPill";
@@ -18,9 +15,6 @@ import {
 import { listConsultations } from "@/lib/local-db";
 import { SYNDROME_META } from "@/lib/rules";
 import type { ConsultationRecord } from "@/lib/types";
-<<<<<<< Updated upstream
-export default function History() { const [records, setRecords] = useState<ConsultationRecord[]>([]); useEffect(() => { listConsultations().then(setRecords).catch(() => setRecords([])); }, []); return <AppShell eyebrow="Local ledger" title="Consultation history"><section className="history-heading"><div><p>Only synthetic, non-identifying records saved on this device are shown below.</p><span className="support-boundary"><ShieldAlert size={16} />No cloud synchronization is enabled in v0.1.0.</span></div><Link href="/consultation" className="button button--primary">Start a consultation <ArrowRight size={16} /></Link></section><section className="history-table-wrap">{records.length ? <table className="history-table"><thead><tr><th>Case</th><th>Pathway</th><th>Recorded</th><th>Rule version</th><th>State</th><th><span className="sr-only">Open</span></th></tr></thead><tbody>{records.map((record) => <tr key={record.id}><td><strong>{record.caseCode}</strong><small>{record.clinicianLabel}</small></td><td>{SYNDROME_META[record.syndrome].shortLabel}</td><td>{new Date(record.createdAt).toLocaleString()}</td><td><code>{record.decision.rule.version}</code></td><td><StatusPill tone={record.decision.urgency === "red-flag" ? "alert" : "placeholder"}>{record.decision.urgency === "red-flag" ? "Flagged" : "Placeholder"}</StatusPill></td><td><Link href={`/recommendation/${record.id}`} className="icon-link" aria-label={`Open ${record.caseCode}`}><ArrowRight size={17} /></Link></td></tr>)}</tbody></table> : <div className="empty-state"><FileClock size={28} /><h2>No local records yet.</h2><p>Complete a synthetic consultation to create the first local ledger entry.</p><Link href="/consultation" className="button button--primary">Start a consultation <ArrowRight size={16} /></Link></div>}</section></AppShell>; }
-=======
 
 export default function History() {
   const { t, i18n } = useTranslation(["ui", "rules"]);
@@ -171,4 +165,3 @@ export default function History() {
     </AppShell>
   );
 }
->>>>>>> Stashed changes

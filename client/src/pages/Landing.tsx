@@ -1,8 +1,153 @@
 /** Field Ledger style reminder: an editorial, asymmetric welcome surface with calm evidence cues and no exaggerated claims. */
 import { ArrowRight, CheckCircle2, CloudOff, FileText, ShieldCheck } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
 import { Link } from "wouter";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { VeralaLogo } from "@/components/VeralaLogo";
+import { SYNDROME_META } from "@/lib/rules";
+
 const heroImage = "/hero.jpg";
 const resilienceImage = "/resilience.jpg";
 const provenanceImage = "/provenance.jpg";
-export default function Landing() { return <div className="landing-page"><header className="landing-nav"><VeralaLogo /><div className="landing-nav__actions"><span className="build-label">Prototype v0.1.0</span><Link href="/login" className="button button--quiet">Clinician sign in <ArrowRight size={16} /></Link></div></header><main><section className="landing-hero"><div className="landing-hero__copy"><p className="eyebrow">Offline-first clinical decision support</p><h1>Document the assessment.<br />Keep the decision path visible.</h1><p className="landing-hero__lede">VERALA is a working prototype for primary-care teams operating with unreliable connectivity. It records synthetic consultations locally and keeps every placeholder rule traceable.</p><div className="landing-hero__actions"><Link href="/login" className="button button--primary">Open clinician workspace <ArrowRight size={17} /></Link><a href="#scope" className="text-link">Review prototype scope</a></div><p className="support-boundary"><ShieldCheck size={16} />Decision support only — not autonomous diagnosis or treatment selection.</p></div><div className="landing-hero__image-wrap"><img src={heroImage} alt="Clinician using a tablet and paper assessment form" className="landing-hero__image" /><div className="hero-evidence-card"><span className="hero-evidence-card__mark">Local engine</span><strong>Rules remain available<br />when connectivity does not.</strong><small>IndexedDB-backed prototype storage</small></div></div></section><section className="landing-proofs" aria-label="Prototype capabilities"><article><CloudOff size={21} /><strong>Works locally</strong><span>Core pathway logic and synthetic records live in the browser.</span></article><article><FileText size={21} /><strong>Rules are traceable</strong><span>Every output shows its source, date, and version.</span></article><article><CheckCircle2 size={21} /><strong>Built for review</strong><span>Clinical content is visibly marked for governance validation.</span></article></section><section id="scope" className="scope-section"><div className="scope-section__visual"><img src={resilienceImage} alt="Abstract field-manual illustration of an offline clinical tablet" /></div><div className="scope-section__copy"><p className="eyebrow">The first working surface</p><h2>Three pathways. One local ledger.</h2><p>The initial prototype covers synthetic assessment pathways for acute respiratory infection, acute diarrheal illness, and urinary symptoms. It deliberately omits treatment specifics until qualified governance validates the clinical content.</p><div className="pathway-list"><span>01 <strong>Acute respiratory infection</strong></span><span>02 <strong>Acute diarrheal illness</strong></span><span>03 <strong>Urinary symptoms</strong></span></div></div></section><section className="provenance-section"><div className="provenance-section__copy"><p className="eyebrow">Provenance is part of the interface</p><h2>Versioned rules are not hidden behind the result.</h2><p>The recommendation surface places the rule version, source, effective date, and synthetic-content boundary alongside the assessment summary. Future validated rules can replace these placeholders without changing the local decision engine.</p></div><img src={provenanceImage} alt="Abstract layered research ledger materials" className="provenance-section__image" /></section></main><footer className="landing-footer"><VeralaLogo compact /><p>VERALA v0.1.0 · Synthetic data only · Clinical validation required before use.</p></footer></div>; }
+const PROTOTYPE_VERSION = "v0.1.0";
+
+export default function Landing() {
+  const { t } = useTranslation(["ui", "rules"]);
+
+  return (
+    <div className="landing-page">
+      <header className="landing-nav">
+        <div className="landing-nav__brand">
+          <VeralaLogo />
+        </div>
+        <div className="landing-nav__meta">
+          <LanguageSwitcher variant="light" compact />
+          <span className="build-label">
+            <Trans
+              ns="ui"
+              i18nKey="common.prototypeBadge"
+              values={{ version: PROTOTYPE_VERSION }}
+              components={{ version: <span dir="ltr" className="inline-block" /> }}
+            />
+          </span>
+        </div>
+        <Link href="/login" className="button button--quiet landing-nav__signin">
+          {t("ui:landing.signIn")} <ArrowRight size={16} className="rtl-flip" />
+        </Link>
+      </header>
+      <main>
+        <section className="landing-hero">
+          <div className="landing-hero__copy">
+            <p className="eyebrow">{t("ui:landing.eyebrow")}</p>
+            <h1>
+              {t("ui:landing.heroTitleLine1")}
+              <br />
+              {t("ui:landing.heroTitleLine2")}
+            </h1>
+            <p className="landing-hero__lede">
+              <Trans
+                ns="ui"
+                i18nKey="landing.heroLede"
+                components={{ brand: <span dir="ltr" className="inline-block" /> }}
+              />
+            </p>
+            <div className="landing-hero__actions">
+              <Link href="/login" className="button button--primary">
+                {t("ui:landing.openWorkspace")} <ArrowRight size={17} className="rtl-flip" />
+              </Link>
+              <a href="#scope" className="text-link">
+                {t("ui:landing.reviewScope")}
+              </a>
+            </div>
+            <p className="support-boundary">
+              <ShieldCheck size={16} />
+              {t("rules:disclaimers.landingBoundary")}
+            </p>
+          </div>
+          <div className="landing-hero__image-wrap">
+            <img
+              src={heroImage}
+              alt={t("ui:landing.heroImageAlt")}
+              className="landing-hero__image"
+            />
+            <div className="hero-evidence-card">
+              <span className="hero-evidence-card__mark">{t("ui:landing.heroCardMark")}</span>
+              <strong>
+                {t("ui:landing.heroCardTitleLine1")}
+                <br />
+                {t("ui:landing.heroCardTitleLine2")}
+              </strong>
+              <small>
+                <Trans
+                  ns="ui"
+                  i18nKey="landing.heroCardSub"
+                  components={{ db: <span dir="ltr" className="inline-block" /> }}
+                />
+              </small>
+            </div>
+          </div>
+        </section>
+        <section className="landing-proofs" aria-label={t("ui:landing.capabilitiesAria")}>
+          <article>
+            <CloudOff size={21} />
+            <strong>{t("ui:landing.proofs.localTitle")}</strong>
+            <span>{t("ui:landing.proofs.localBody")}</span>
+          </article>
+          <article>
+            <FileText size={21} />
+            <strong>{t("ui:landing.proofs.traceableTitle")}</strong>
+            <span>{t("ui:landing.proofs.traceableBody")}</span>
+          </article>
+          <article>
+            <CheckCircle2 size={21} />
+            <strong>{t("ui:landing.proofs.reviewTitle")}</strong>
+            <span>{t("ui:landing.proofs.reviewBody")}</span>
+          </article>
+        </section>
+        <section id="scope" className="scope-section">
+          <div className="scope-section__visual">
+            <img src={resilienceImage} alt={t("ui:landing.scopeImageAlt")} />
+          </div>
+          <div className="scope-section__copy">
+            <p className="eyebrow">{t("ui:landing.scopeEyebrow")}</p>
+            <h2>{t("ui:landing.scopeTitle")}</h2>
+            <p>{t("ui:landing.scopeBody")}</p>
+            <div className="pathway-list">
+              {Object.entries(SYNDROME_META).map(([id, meta], index) => (
+                <span key={id}>
+                  0{index + 1}{" "}
+                  <strong>{t(`rules:syndromes.${id}.label`, { defaultValue: meta.label })}</strong>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="provenance-section">
+          <div className="provenance-section__copy">
+            <p className="eyebrow">{t("ui:landing.provenanceEyebrow")}</p>
+            <h2>{t("ui:landing.provenanceTitle")}</h2>
+            <p>{t("ui:landing.provenanceBody")}</p>
+          </div>
+          <img
+            src={provenanceImage}
+            alt={t("ui:landing.provenanceImageAlt")}
+            className="provenance-section__image"
+          />
+        </section>
+      </main>
+      <footer className="landing-footer">
+        <VeralaLogo compact />
+        <p>
+          <Trans
+            ns="ui"
+            i18nKey="landing.footer"
+            components={{
+              brand: <span dir="ltr" className="inline-block" />,
+              version: <span dir="ltr" className="inline-block" />,
+            }}
+          />
+        </p>
+      </footer>
+    </div>
+  );
+}

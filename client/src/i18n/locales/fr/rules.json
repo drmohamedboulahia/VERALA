@@ -1,0 +1,195 @@
+{
+  "_meta": {
+    "language": "fr",
+    "baseRuleVersion": "v0.1.0-placeholder",
+    "translationStatus": "draft-pending-clinical-review"
+  },
+  "syndromes": {
+    "ari": {
+      "label": "Infection respiratoire aiguë",
+      "shortLabel": "Symptômes respiratoires",
+      "description": "Parcours d'évaluation synthétique pour un tableau respiratoire aigu."
+    },
+    "diarrhea": {
+      "label": "Maladie diarrhéique aiguë",
+      "shortLabel": "Maladie diarrhéique",
+      "description": "Parcours d'évaluation synthétique pour un tableau gastro-intestinal aigu."
+    },
+    "urinary": {
+      "label": "Symptômes urinaires",
+      "shortLabel": "Symptômes urinaires",
+      "description": "Parcours d'évaluation synthétique pour des symptômes urinaires non compliqués."
+    }
+  },
+  "questions": {
+    "ari_duration_short": {
+      "label": "Les symptômes synthétiques sont-ils consignés comme d'apparition récente ?",
+      "help": "Question de documentation du prototype ; elle n'établit pas de diagnostic."
+    },
+    "ari_breathing_distress": {
+      "label": "Une difficulté respiratoire ou une détresse respiratoire visible est-elle consignée ?",
+      "help": "Si ce critère est présent dans ce cas test synthétique, le prototype affiche un signe de gravité à escalader."
+    },
+    "ari_reduced_consciousness": {
+      "label": "Une baisse de vigilance ou une incapacité à répondre normalement est-elle consignée ?"
+    },
+    "diarrhea_acute_onset": {
+      "label": "Les symptômes synthétiques sont-ils consignés comme d'apparition aiguë ?",
+      "help": "Question de documentation du prototype ; elle n'établit pas de diagnostic."
+    },
+    "diarrhea_severe_dehydration": {
+      "label": "Des signes de déshydratation sévère sont-ils consignés ?",
+      "help": "Si ce critère est présent dans ce cas test synthétique, le prototype affiche un signe de gravité à escalader."
+    },
+    "diarrhea_blood_in_stool": {
+      "label": "La présence de sang dans les selles est-elle consignée ?"
+    },
+    "urinary_lower_tract_symptoms": {
+      "label": "Des symptômes du bas appareil urinaire sont-ils consignés dans ce cas synthétique ?",
+      "help": "Question de documentation du prototype ; elle n'établit pas de diagnostic."
+    },
+    "urinary_fever_flank_pain": {
+      "label": "De la fièvre ou une douleur lombaire est-elle consignée ?",
+      "help": "Si ce critère est présent dans ce cas test synthétique, le prototype affiche un signe de gravité à escalader."
+    },
+    "urinary_pregnancy_or_complexity": {
+      "label": "Une grossesse ou un autre facteur de complication est-il consigné ?"
+    }
+  },
+  "answerChoices": {
+    "yes": "Oui",
+    "no": "Non",
+    "unknown": "Inconnu"
+  },
+  "ageBands": {
+    "child": "Enfant",
+    "adult": "Adulte",
+    "older-adult": "Personne âgée",
+    "unknown": "Non renseigné"
+  },
+  "clinicalSettings": {
+    "primary-care": "Centre de soins primaires",
+    "outreach": "Intervention mobile / de proximité",
+    "other": "Autre cadre"
+  },
+  "rules": {
+    "verala-ari-assessment-v0-1": {
+      "title": "Infection respiratoire aiguë — parcours d'évaluation synthétique"
+    },
+    "verala-diarrhea-assessment-v0-1": {
+      "title": "Maladie diarrhéique aiguë — parcours d'évaluation synthétique"
+    },
+    "verala-urinary-assessment-v0-1": {
+      "title": "Symptômes urinaires — parcours d'évaluation synthétique"
+    }
+  },
+  "redFlags": {
+    "ari-respiratory-distress": {
+      "label": "Difficulté respiratoire ou détresse respiratoire visible",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    },
+    "ari-reduced-consciousness": {
+      "label": "Baisse de vigilance ou réactivité anormale",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    },
+    "diarrhea-severe-dehydration": {
+      "label": "Signes de déshydratation sévère",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    },
+    "diarrhea-blood-in-stool": {
+      "label": "Sang dans les selles",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    },
+    "urinary-fever-flank-pain": {
+      "label": "Fièvre ou douleur lombaire",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    },
+    "urinary-pregnancy-complexity": {
+      "label": "Grossesse ou facteur de complication",
+      "action": "Critère synthétique d'escalade documenté ; appliquer le protocole local de réévaluation urgente."
+    }
+  },
+  "defaults": {
+    "recommendation": "Aucune recommandation de prise en charge clinique validée n'est incluse dans ce prototype. Appliquez les protocoles cliniques locaux approuvés et votre jugement professionnel.",
+    "antibioticRecommendation": "Aucune recommandation antibiotique, posologie, classe ou durée n'est fournie dans cette règle provisoire synthétique.",
+    "dose": "Non fournie — règle provisoire.",
+    "duration": "Non fournie — règle provisoire.",
+    "referral": "En présence d'un signe de gravité synthétique, suivez le processus local approuvé de réévaluation clinique urgente ou d'orientation.",
+    "noAutomatedReferral": "Aucune décision d'orientation automatisée n'est prise par ce prototype.",
+    "source": "Contenu synthétique provisoire pour la démonstration logicielle <brand>VERALA</brand> — validation clinique requise.",
+    "country": "Non spécifié",
+    "contentStatusPlaceholder": "Contenu synthétique provisoire · validation requise"
+  },
+  "summaries": {
+    "redFlag": "Des critères synthétiques d'escalade ont été enregistrés. Ce prototype ne peut ni diagnostiquer ni choisir un traitement.",
+    "criteriaMet": "Le parcours d'évaluation synthétique a été complété. Ce prototype ne fournit aucune recommandation thérapeutique clinique validée.",
+    "criteriaIncomplete": "Les critères du parcours synthétique n'ont pas tous été renseignés. Vérifiez l'évaluation et le protocole local."
+  },
+  "statuses": {
+    "placeholder": "provisoire",
+    "flagged": "Signalé",
+    "placeholderCapitalized": "Provisoire",
+    "syntheticEscalationRecorded": "Escalade synthétique enregistrée",
+    "placeholderOutput": "Résultat provisoire"
+  },
+  "provenance": {
+    "eyebrow": "Provenance de la règle",
+    "ruleId": "ID de règle",
+    "version": "Version",
+    "effectiveDate": "Date d'effet",
+    "source": "Source",
+    "country": "Pays",
+    "storage": "Stockage",
+    "storageValue": "<db>IndexedDB</db> local uniquement"
+  },
+  "terminology": {
+    "cdss": {
+      "term": "SIAC / CDSS",
+      "definition": "Système d'aide à la décision clinique."
+    },
+    "offlineFirst": {
+      "term": "Hors ligne d'abord",
+      "definition": "Les fonctions cliniques principales restent disponibles sans connectivité réseau."
+    },
+    "localRuleEngine": {
+      "term": "Moteur de règles local",
+      "definition": "Les règles cliniques s'exécutent localement sans nécessiter d'exécution cloud."
+    },
+    "ruleVersion": {
+      "term": "Version de la règle",
+      "definition": "La version précise de la règle clinique utilisée pour générer une recommandation."
+    },
+    "decisionTrace": {
+      "term": "Trace de décision",
+      "definition": "La séquence des évaluations de règles conduisant à une recommandation."
+    },
+    "localConfiguration": {
+      "term": "Configuration locale",
+      "definition": "Paramètres d'établissement ou régionaux appliqués sans modifier le logiciel sous-jacent."
+    },
+    "antimicrobialStewardship": {
+      "term": "Bon usage des antimicrobiens",
+      "definition": "Accompagnement structuré visant à améliorer le choix et l'usage des antimicrobiens."
+    },
+    "antimicrobialUseSurveillance": {
+      "term": "Surveillance de l'usage des antimicrobiens",
+      "definition": "Collecte structurée d'informations relatives à la prescription et à la consommation."
+    },
+    "aware": {
+      "term": "AWaRe",
+      "definition": "Classification <whoAware>WHO AWaRe</whoAware> — Accès, Surveillance, Réserve."
+    }
+  },
+  "disclaimers": {
+    "landingBoundary": "Aide à la décision uniquement — pas de diagnostic ni de choix thérapeutique autonome.",
+    "dashboardBoundary": "Prototype uniquement : ne constitue pas un système de diagnostic ni de prescription.",
+    "syntheticDataNote": "<strongTag>Données synthétiques uniquement.</strongTag> Ne saisissez aucun identifiant réel de patient dans ce prototype.",
+    "noCloudSync": "Aucune synchronisation cloud n'est activée dans la version <version>v0.1.0</version>.",
+    "noFlagNotClinicalDetermination": "L'absence d'alerte dans ce prototype ne constitue pas une conclusion clinique. Référez-vous au protocole local et à votre jugement clinique.",
+    "noFlagNotDiagnosticConclusion": "Aucun signe de gravité synthétique n'a été enregistré. Cela ne constitue pas une conclusion diagnostique.",
+    "clinicalDecisionSupportBanner": "Prototype d'aide à la décision clinique",
+    "validationRequired": "<strongTag>Validation requise.</strongTag> Ce dossier contient des règles provisoires synthétiques et ne doit pas guider le diagnostic, le traitement, la prescription antibiotique ou l'orientation d'un patient réel.",
+    "scopeNote": "<strongTag>Note de périmètre :</strongTag> Tout déploiement en production devra valider de façon indépendante la mise en cache du service worker, les quotas de stockage navigateur, le chiffrement des appareils, la gouvernance clinique et les procédures de reprise dans son environnement cible.",
+    "ruleLedgerNote": "Toutes les règles installées sont des versions provisoires synthétiques. Ne les remplacez que dans le cadre d'une gouvernance clinique qualifiée et d'une revue versionnée."
+  }
+}
